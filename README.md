@@ -1,6 +1,6 @@
 # Paperline PDF
 
-Paperline is an offline desktop PDF reader and editor. Both the Pages and Tools panels start closed, including when you launch the app with a PDF.
+Paperline is an offline desktop PDF reader and editor. It opens maximized with the Pages and Tools panels closed, including when you launch it with a PDF.
 
 ## Run
 

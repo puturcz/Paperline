@@ -3,7 +3,7 @@
         xmlns:local="using:Paperline"
         x:Class="Paperline.MainWindow" Title="Paperline PDF"
         Icon="/Assets/Paperline.ico" Width="1180" Height="820" MinWidth="830" MinHeight="540"
-        WindowStartupLocation="CenterScreen" DragDrop.AllowDrop="True">
+        WindowStartupLocation="CenterScreen" WindowState="Maximized" DragDrop.AllowDrop="True">
   <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
     <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="16,10">
       <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
