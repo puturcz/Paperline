@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="About" xml:space="preserve"><value>O aplikaci Paperline PDF</value></data>
+  <data name="AboutUpdateReady" xml:space="preserve"><value>O aplikaci Paperline PDF (aktualizace připravena)</value></data>
+  <data name="ActionOnPage" xml:space="preserve"><value>{0} · stránka {1}</value></data>
+  <data name="ActualSize" xml:space="preserve"><value>Skutečná velikost</value></data>
+  <data name="ActualSizeTip" xml:space="preserve"><value>Skutečná velikost (Ctrl+0)</value></data>
+  <data name="AddANote" xml:space="preserve"><value>Přidat poznámku</value></data>
+  <data name="AddImageEllipsis" xml:space="preserve"><value>Přidat obrázek…</value></data>
+  <data name="AddImageInstruction" xml:space="preserve"><value>Tažením vyznačte obdélník pro obrázek nebo jej vložte kliknutím.</value></data>
+  <data name="AddNote" xml:space="preserve"><value>Přidat poznámku</value></data>
+  <data name="AddText" xml:space="preserve"><value>Přidat text</value></data>
+  <data name="AddTextInstruction" xml:space="preserve"><value>Klikněte tam, kde má text začínat.</value></data>
+  <data name="AnnotationCreateFailed" xml:space="preserve"><value>Anotaci se nepodařilo vytvořit.</value></data>
+  <data name="AnnotationFlagsFailed" xml:space="preserve"><value>Příznaky anotace se nepodařilo nastavit.</value></data>
+  <data name="AnnotationRemoveFailed" xml:space="preserve"><value>Anotaci se nepodařilo odebrat.</value></data>
+  <data name="AnotherWindowUpdating" xml:space="preserve"><value>Aktualizaci instaluje jiné okno aplikace Paperline.</value></data>
+  <data name="AppendPdfsEllipsis" xml:space="preserve"><value>Připojit PDF…</value></data>
+  <data name="Apply" xml:space="preserve"><value>Použít</value></data>
+  <data name="AskSaveFile" xml:space="preserve"><value>Uložit změny v souboru „{0}“ před zavřením?</value></data>
+  <data name="Author" xml:space="preserve"><value>Autor  puturcz</value></data>
+  <data name="AutoInstallUpdates" xml:space="preserve"><value>Instalovat aktualizace automaticky</value></data>
+  <data name="AutomaticInstallUnsupported" xml:space="preserve"><value>Automatická instalace je podporována v systémech Windows a Linux.</value></data>
+  <data name="AutoUpdatesEnabled" xml:space="preserve"><value>Automatické aktualizace jsou zapnuté.</value></data>
+  <data name="AutoUpdatesPaused" xml:space="preserve"><value>Automatické aktualizace jsou pozastavené.</value></data>
+  <data name="BlankInsertFailed" xml:space="preserve"><value>Prázdnou stránku se nepodařilo vložit.</value></data>
+  <data name="BlankPageInserted" xml:space="preserve"><value>Prázdná stránka vložena</value></data>
+  <data name="Bookmarks" xml:space="preserve"><value>Záložky</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Zrušit</value></data>
+  <data name="CannotCopyPages" xml:space="preserve"><value>Soubor „{0}“ omezuje kopírování stránek.</value></data>
+  <data name="CannotCopyText" xml:space="preserve"><value>Tento dokument PDF omezuje kopírování textu.</value></data>
+  <data name="ChangeHistory" xml:space="preserve"><value>Historie změn</value></data>
+  <data name="ChangeHistoryTip" xml:space="preserve"><value>Historie změn (Ctrl+H)</value></data>
+  <data name="CheckAndInstall" xml:space="preserve"><value>Zkontrolovat a nainstalovat</value></data>
+  <data name="CheckingUpdates" xml:space="preserve"><value>Kontrola vydání na GitHubu…</value></data>
+  <data name="ChooseAppendPdfs" xml:space="preserve"><value>Vyberte soubory PDF k připojení</value></data>
+  <data name="ChooseCombinePdfs" xml:space="preserve"><value>Vyberte soubory PDF ke sloučení</value></data>
+  <data name="ChooseImage" xml:space="preserve"><value>Vyberte obrázek k vložení</value></data>
+  <data name="ChoosePdf" xml:space="preserve"><value>Vybrat PDF…</value></data>
+  <data name="ChooseTwoPdfs" xml:space="preserve"><value>Vyberte alespoň dva soubory PDF.</value></data>
+  <data name="Close" xml:space="preserve"><value>Zavřít</value></data>
+  <data name="CloseNavigation" xml:space="preserve"><value>Zavřít navigaci po stránkách</value></data>
+  <data name="ClosePdf" xml:space="preserve"><value>Zavřít PDF</value></data>
+  <data name="CloseSearch" xml:space="preserve"><value>Zavřít vyhledávání</value></data>
+  <data name="CloseTab" xml:space="preserve"><value>Zavřít kartu</value></data>
+  <data name="CloseTools" xml:space="preserve"><value>Zavřít nástroje</value></data>
+  <data name="CodexCredit" xml:space="preserve"><value>Vytvořeno pomocí Codexu</value></data>
+  <data name="CombinedFilename" xml:space="preserve"><value>Sloučeno.pdf</value></data>
+  <data name="CombinedPdfs" xml:space="preserve"><value>Sloučené soubory PDF ({0})</value></data>
+  <data name="CombinePdfs" xml:space="preserve"><value>Sloučit PDF</value></data>
+  <data name="CombinePdfsEllipsis" xml:space="preserve"><value>Sloučit PDF…</value></data>
+  <data name="Continue" xml:space="preserve"><value>Pokračovat</value></data>
+  <data name="CopySelectionTip" xml:space="preserve"><value>Zkopírujte výběr pomocí Ctrl+C</value></data>
+  <data name="CouldNotKeepProtection" xml:space="preserve"><value>Při této změně se nepodařilo zachovat ochranu PDF heslem.</value></data>
+  <data name="CreatedBlankPdf" xml:space="preserve"><value>Vytvoření prázdného PDF</value></data>
+  <data name="CurrentRevision" xml:space="preserve"><value>{0} (aktuální)</value></data>
+  <data name="Dark" xml:space="preserve"><value>Tmavý</value></data>
+  <data name="DeletePage" xml:space="preserve"><value>Odstranit stránku</value></data>
+  <data name="Desktop" xml:space="preserve"><value>Počítač</value></data>
+  <data name="Discard" xml:space="preserve"><value>Zahodit změny</value></data>
+  <data name="DocumentAsTextEllipsis" xml:space="preserve"><value>Dokument jako text…</value></data>
+  <data name="DocumentTextExported" xml:space="preserve"><value>Text dokumentu exportován</value></data>
+  <data name="DocumentVersions" xml:space="preserve"><value>Verze dokumentu</value></data>
+  <data name="DownloadChecksumMismatch" xml:space="preserve"><value>Kontrolní součet staženého souboru neodpovídá vydání na GitHubu.</value></data>
+  <data name="DownloadingUpdate" xml:space="preserve"><value>Stahování aplikace Paperline {0}…</value></data>
+  <data name="DownloadSizeExceeded" xml:space="preserve"><value>Velikost staženého souboru překračuje velikost uvedenou ve vydání na GitHubu.</value></data>
+  <data name="DownloadSizeMismatch" xml:space="preserve"><value>Velikost staženého souboru neodpovídá vydání na GitHubu.</value></data>
+  <data name="DrawWithPen" xml:space="preserve"><value>Kreslit perem</value></data>
+  <data name="DropPdfHere" xml:space="preserve"><value>Přetáhněte sem PDF nebo vyberte soubor.</value></data>
+  <data name="EditContent" xml:space="preserve"><value>ÚPRAVY OBSAHU</value></data>
+  <data name="EditingFontMissingCharacters" xml:space="preserve"><value>Písmo pro úpravy neobsahuje všechny znaky zadaného textu.</value></data>
+  <data name="EmptyNote" xml:space="preserve"><value>Tato poznámka je prázdná.</value></data>
+  <data name="EnterPassword" xml:space="preserve"><value>Zadejte heslo k souboru „{0}“.</value></data>
+  <data name="EnterReleaseRepository" xml:space="preserve"><value>Zadejte repozitář na GitHubu, ve kterém vycházejí nové verze aplikace Paperline.</value></data>
+  <data name="ExecutableChanged" xml:space="preserve"><value>Spustitelný soubor se změnil. Načtěte nainstalovanou verzi restartováním aplikace Paperline.</value></data>
+  <data name="ExitTool" xml:space="preserve"><value>Ukončit nástroj</value></data>
+  <data name="Export" xml:space="preserve"><value>EXPORT</value></data>
+  <data name="ExportDocumentText" xml:space="preserve"><value>Exportovat text dokumentu</value></data>
+  <data name="ExportedPng" xml:space="preserve"><value>Stránka {0} exportována jako PNG</value></data>
+  <data name="ExportPng" xml:space="preserve"><value>Exportovat aktuální stránku jako PNG</value></data>
+  <data name="ExportText" xml:space="preserve"><value>Exportovat text</value></data>
+  <data name="ExtractPages" xml:space="preserve"><value>Vyjmout stránky</value></data>
+  <data name="ExtractPagesEllipsis" xml:space="preserve"><value>Vyjmout stránky…</value></data>
+  <data name="FileOpenInAnotherTab" xml:space="preserve"><value>Soubor „{0}“ je už otevřený na jiné kartě. Vyberte jiný soubor.</value></data>
+  <data name="FileOpenInTab" xml:space="preserve"><value>Soubor „{0}“ je už otevřený na kartě. Vyberte jiný soubor.</value></data>
+  <data name="Find" xml:space="preserve"><value>Najít</value></data>
+  <data name="FindInPdf" xml:space="preserve"><value>Najít v tomto PDF</value></data>
+  <data name="FindText" xml:space="preserve"><value>Najít text</value></data>
+  <data name="FindTextTip" xml:space="preserve"><value>Najít text (Ctrl+F)</value></data>
+  <data name="FitPage" xml:space="preserve"><value>Celá stránka</value></data>
+  <data name="FitWidth" xml:space="preserve"><value>Přizpůsobit šířce</value></data>
+  <data name="FontSizeLabel" xml:space="preserve"><value>Velikost písma (b.)</value></data>
+  <data name="FontSizePoints" xml:space="preserve"><value>Velikost písma v bodech</value></data>
+  <data name="GitHubUpdates" xml:space="preserve"><value>Aktualizace z GitHubu</value></data>
+  <data name="Highlight" xml:space="preserve"><value>Zvýraznit</value></data>
+  <data name="HighlightAdded" xml:space="preserve"><value>Zvýraznění přidáno</value></data>
+  <data name="HighlightInstruction" xml:space="preserve"><value>Tažením zvýrazněte text nebo vyznačte oblast.</value></data>
+  <data name="HighlightPositionFailed" xml:space="preserve"><value>Zvýraznění se nepodařilo umístit.</value></data>
+  <data name="HighlightStyleFailed" xml:space="preserve"><value>Vzhled zvýraznění se nepodařilo nastavit.</value></data>
+  <data name="ImageAdded" xml:space="preserve"><value>Obrázek přidán</value></data>
+  <data name="ImageDecodeFailed" xml:space="preserve"><value>Tento obrázek se nepodařilo dekódovat.</value></data>
+  <data name="ImageDimensionsTooLarge" xml:space="preserve"><value>Obrázek je příliš velký. Zmenšete jej na nejvýše 32 megapixelů.</value></data>
+  <data name="ImageEmbedFailed" xml:space="preserve"><value>Obrázek se nepodařilo vložit do PDF.</value></data>
+  <data name="ImageInsertFailed" xml:space="preserve"><value>Obrázek se nepodařilo vložit.</value></data>
+  <data name="ImageObjectCreateFailed" xml:space="preserve"><value>Objekt obrázku v PDF se nepodařilo vytvořit.</value></data>
+  <data name="ImageOpenFailed" xml:space="preserve"><value>Tento obrázek se nepodařilo otevřít.</value></data>
+  <data name="ImagePositionFailed" xml:space="preserve"><value>Obrázek se v PDF nepodařilo umístit.</value></data>
+  <data name="Images" xml:space="preserve"><value>Obrázky</value></data>
+  <data name="ImageTooLarge" xml:space="preserve"><value>Tento obrázek překračuje limit {0} MB.</value></data>
+  <data name="InsertBlankPage" xml:space="preserve"><value>Vložit prázdnou stránku</value></data>
+  <data name="InvalidExecutable" xml:space="preserve"><value>Soubor vydání není spustitelný na této platformě.</value></data>
+  <data name="InvalidFontSize" xml:space="preserve"><value>Zadejte velikost písma od 5 do 180 b.</value></data>
+  <data name="InvalidPageNumber" xml:space="preserve"><value>Zadejte číslo stránky od 1 do {0}.</value></data>
+  <data name="InvalidPageRanges" xml:space="preserve"><value>Čísla stránek nebo rozsahy oddělte čárkami.</value></data>
+  <data name="InvalidPageSize" xml:space="preserve"><value>Stránka má neplatnou velikost.</value></data>
+  <data name="InvalidReleaseDigest" xml:space="preserve"><value>GitHub neposkytl platný kontrolní součet SHA-256 a velikost souboru {0}.</value></data>
+  <data name="InvalidReleaseTag" xml:space="preserve"><value>Nejnovější vydání musí mít značku verze, například v1.2.0.</value></data>
+  <data name="KeepOnePage" xml:space="preserve"><value>V dokumentu PDF musí zůstat alespoň jedna stránka.</value></data>
+  <data name="Language" xml:space="preserve"><value>Jazyk</value></data>
+  <data name="Light" xml:space="preserve"><value>Světlý</value></data>
+  <data name="MarkUp" xml:space="preserve"><value>ANOTACE</value></data>
+  <data name="MarkupRemoved" xml:space="preserve"><value>Anotace odebrána</value></data>
+  <data name="MoreCommands" xml:space="preserve"><value>Další příkazy</value></data>
+  <data name="Move" xml:space="preserve"><value>Přesunout</value></data>
+  <data name="MovePage" xml:space="preserve"><value>Přesunout stránku</value></data>
+  <data name="MovePageEllipsis" xml:space="preserve"><value>Přesunout stránku…</value></data>
+  <data name="MovePageTo" xml:space="preserve"><value>Přesunout stránku {0} na pozici</value></data>
+  <data name="Navigation" xml:space="preserve"><value>Navigace</value></data>
+  <data name="NewBlankPdf" xml:space="preserve"><value>Nové prázdné PDF</value></data>
+  <data name="NextMatch" xml:space="preserve"><value>Další výsledek</value></data>
+  <data name="NextPage" xml:space="preserve"><value>Další stránka</value></data>
+  <data name="NoBookmarks" xml:space="preserve"><value>Tento dokument PDF nemá žádné záložky.</value></data>
+  <data name="NoExportableText" xml:space="preserve"><value>Tento dokument PDF neobsahuje text, který lze vybrat a exportovat.</value></data>
+  <data name="NoPublicRelease" xml:space="preserve"><value>Repozitář {0} zatím nemá žádné veřejné vydání.</value></data>
+  <data name="NoteAdded" xml:space="preserve"><value>Poznámka přidána</value></data>
+  <data name="NoteInstruction" xml:space="preserve"><value>Klikněte na místo pro poznámku.</value></data>
+  <data name="NotePositionFailed" xml:space="preserve"><value>Poznámku se nepodařilo umístit.</value></data>
+  <data name="NoteSaveFailed" xml:space="preserve"><value>Poznámku se nepodařilo uložit.</value></data>
+  <data name="NoteText" xml:space="preserve"><value>Text poznámky</value></data>
+  <data name="Open" xml:space="preserve"><value>Otevřít</value></data>
+  <data name="OpenAPdf" xml:space="preserve"><value>Otevřít PDF</value></data>
+  <data name="OpenedPdf" xml:space="preserve"><value>Otevření PDF</value></data>
+  <data name="OpenPdf" xml:space="preserve"><value>Otevřít PDF</value></data>
+  <data name="OpenPdfs" xml:space="preserve"><value>Otevřené dokumenty PDF</value></data>
+  <data name="OpenPdfTip" xml:space="preserve"><value>Otevřít PDF (Ctrl+O)</value></data>
+  <data name="OrganizePages" xml:space="preserve"><value>USPOŘÁDÁNÍ STRÁNEK</value></data>
+  <data name="PageAsPngEllipsis" xml:space="preserve"><value>Aktuální stránka jako PNG…</value></data>
+  <data name="PageDeleted" xml:space="preserve"><value>Stránka odstraněna</value></data>
+  <data name="PageDeleteFailed" xml:space="preserve"><value>Stránku se nepodařilo odstranit.</value></data>
+  <data name="PageImportFailed" xml:space="preserve"><value>Vybrané stránky se nepodařilo importovat.</value></data>
+  <data name="PageLoadFailed" xml:space="preserve"><value>Stránku {0} se nepodařilo načíst.</value></data>
+  <data name="PageMoved" xml:space="preserve"><value>Stránka přesunuta na pozici {0}</value></data>
+  <data name="PageMoveFailed" xml:space="preserve"><value>Stránku se nepodařilo přesunout.</value></data>
+  <data name="PageNumber" xml:space="preserve"><value>Číslo stránky</value></data>
+  <data name="PageRangeHint" xml:space="preserve"><value>Zadejte čísla stránek a rozsahy od 1 do {0}, například 1, 3–5.</value></data>
+  <data name="PageRangesOutOfBounds" xml:space="preserve"><value>Čísla stránek musí být od 1 do {0} a rozsahy ve vzestupném pořadí.</value></data>
+  <data name="PageRenderFailed" xml:space="preserve"><value>Stránku se nepodařilo vykreslit.</value></data>
+  <data name="PageRotated" xml:space="preserve"><value>Stránka otočena</value></data>
+  <data name="Pages" xml:space="preserve"><value>Stránky</value></data>
+  <data name="PagesAppended" xml:space="preserve"><value>Stránky připojeny</value></data>
+  <data name="PageSaveFailed" xml:space="preserve"><value>Změny stránky se nepodařilo uložit.</value></data>
+  <data name="PagesToCopy" xml:space="preserve"><value>Stránky ke zkopírování do nového PDF</value></data>
+  <data name="PageTextReadFailed" xml:space="preserve"><value>Text stránky se nepodařilo přečíst.</value></data>
+  <data name="PageThumbnails" xml:space="preserve"><value>Náhledy stránek</value></data>
+  <data name="PageTotal" xml:space="preserve"><value>z {0:N0}</value></data>
+  <data name="PasswordRequired" xml:space="preserve"><value>Je vyžadováno heslo</value></data>
+  <data name="PdfCreateFailed" xml:space="preserve"><value>Nový dokument PDF se nepodařilo vytvořit.</value></data>
+  <data name="PdfEmpty" xml:space="preserve"><value>Dokument PDF neobsahuje žádné stránky.</value></data>
+  <data name="PdfFiles" xml:space="preserve"><value>Soubory PDF</value></data>
+  <data name="PdfNote" xml:space="preserve"><value>Poznámka v PDF</value></data>
+  <data name="PdfOpenFailed" xml:space="preserve"><value>Tento soubor se nepodařilo otevřít jako PDF.</value></data>
+  <data name="PdfPage" xml:space="preserve"><value>Stránka PDF {0}</value></data>
+  <data name="PdfPages" xml:space="preserve"><value>Stránky PDF</value></data>
+  <data name="PdfRequiresPassword" xml:space="preserve"><value>Dokument PDF vyžaduje heslo.</value></data>
+  <data name="PdfSaveFailed" xml:space="preserve"><value>Změny v dokumentu PDF se nepodařilo uložit.</value></data>
+  <data name="PdfTooLarge" xml:space="preserve"><value>Tento soubor PDF překračuje limit {0} MB.</value></data>
+  <data name="PenInstruction" xml:space="preserve"><value>Kreslete na stránku.</value></data>
+  <data name="PenStrokeAdded" xml:space="preserve"><value>Tah pera přidán</value></data>
+  <data name="PickAnnotationToRemove" xml:space="preserve"><value>Kliknutím odeberte poznámku, zvýraznění nebo tah pera.</value></data>
+  <data name="PlaceText" xml:space="preserve"><value>Text k vložení na stránku</value></data>
+  <data name="PlatformUnsupported" xml:space="preserve"><value>Vydání aplikace Paperline jsou určena pro Windows x64 a Linux x64.</value></data>
+  <data name="PngImage" xml:space="preserve"><value>Obrázek PNG</value></data>
+  <data name="PositionHint" xml:space="preserve"><value>Zadejte číslo od 1 do {0}.</value></data>
+  <data name="PreviousMatch" xml:space="preserve"><value>Předchozí výsledek</value></data>
+  <data name="PreviousPage" xml:space="preserve"><value>Předchozí stránka</value></data>
+  <data name="Redo" xml:space="preserve"><value>Znovu</value></data>
+  <data name="Redone" xml:space="preserve"><value>Změna zopakována</value></data>
+  <data name="RedoTip" xml:space="preserve"><value>Znovu (Ctrl+Y)</value></data>
+  <data name="ReleaseMissingAsset" xml:space="preserve"><value>Vydání {0} neobsahuje soubor {1}.</value></data>
+  <data name="ReleaseRepository" xml:space="preserve"><value>Repozitář vydání na GitHubu</value></data>
+  <data name="RemoveMarkup" xml:space="preserve"><value>Odebrat anotaci</value></data>
+  <data name="RemoveMarkupInstruction" xml:space="preserve"><value>Kliknutím odeberte anotaci.</value></data>
+  <data name="Replace" xml:space="preserve"><value>Nahradit</value></data>
+  <data name="ReplaceHint" xml:space="preserve"><value>Prázdné pole tuto část odstraní. Okolní text zůstane na místě.</value></data>
+  <data name="ReplaceText" xml:space="preserve"><value>Nahradit text</value></data>
+  <data name="ReplaceTextInstruction" xml:space="preserve"><value>Klikněte na část textu, kterou chcete nahradit.</value></data>
+  <data name="RepositoryInputHint" xml:space="preserve"><value>Zadejte adresu repozitáře na GitHubu nebo vlastníka a název ve formátu vlastník/repozitář.</value></data>
+  <data name="RepositoryRequired" xml:space="preserve"><value>Nejprve zadejte repozitář na GitHubu.</value></data>
+  <data name="RestartFailed" xml:space="preserve"><value>Aplikaci Paperline se nepodařilo restartovat.</value></data>
+  <data name="RestartPaperline" xml:space="preserve"><value>Restartovat Paperline</value></data>
+  <data name="RestoreVersion" xml:space="preserve"><value>Obnovit verzi</value></data>
+  <data name="RotateLeft" xml:space="preserve"><value>Otočit doleva</value></data>
+  <data name="RotateRight" xml:space="preserve"><value>Otočit doprava</value></data>
+  <data name="RotationReadFailed" xml:space="preserve"><value>Otočení stránky se nepodařilo zjistit.</value></data>
+  <data name="SameExecutable" xml:space="preserve"><value>Toto vydání obsahuje už nainstalovaný spustitelný soubor.</value></data>
+  <data name="Save" xml:space="preserve"><value>Uložit</value></data>
+  <data name="SaveAs" xml:space="preserve"><value>Uložit jako</value></data>
+  <data name="SaveAsEllipsis" xml:space="preserve"><value>Uložit jako…</value></data>
+  <data name="SaveAsTip" xml:space="preserve"><value>Uložit PDF jako (Ctrl+Shift+S)</value></data>
+  <data name="SaveChooseTip" xml:space="preserve"><value>Vybrat umístění pro uložení PDF (Ctrl+S)</value></data>
+  <data name="SavedExtractedPages" xml:space="preserve"><value>Vyjmuté stránky uloženy ({0})</value></data>
+  <data name="SavedFile" xml:space="preserve"><value>Soubor {0} byl uložen</value></data>
+  <data name="SaveExtractedPages" xml:space="preserve"><value>Uložit vyjmuté stránky</value></data>
+  <data name="SavePdfAs" xml:space="preserve"><value>Uložit PDF jako</value></data>
+  <data name="SaveSettings" xml:space="preserve"><value>Uložit nastavení</value></data>
+  <data name="SaveTip" xml:space="preserve"><value>Uložit PDF (Ctrl+S)</value></data>
+  <data name="SaveUpdateSettingsFailed" xml:space="preserve"><value>Nastavení aktualizací nebylo možné uložit. {0}</value></data>
+  <data name="Searching" xml:space="preserve"><value>Vyhledávání…</value></data>
+  <data name="SearchTerm" xml:space="preserve"><value>Hledaný výraz</value></data>
+  <data name="SelectedRun" xml:space="preserve"><value>Text ve vybrané části</value></data>
+  <data name="SelectedTextMissing" xml:space="preserve"><value>Vybraný text se nepodařilo najít.</value></data>
+  <data name="SelectRepository" xml:space="preserve"><value>Zadejte repozitář na GitHubu, například puturcz/Paperline.</value></data>
+  <data name="SelectTextTip" xml:space="preserve"><value>Tažením mezi znaky vyberte text.</value></data>
+  <data name="SelectVisibleText" xml:space="preserve"><value>Vyberte viditelný text na této stránce.</value></data>
+  <data name="SettingsFolderUnavailable" xml:space="preserve"><value>Složka uživatelských nastavení aplikace není dostupná.</value></data>
+  <data name="Shortcuts" xml:space="preserve"><value>Klávesové zkratky</value></data>
+  <data name="ShortcutsHelp" xml:space="preserve"><value>Ctrl+O   Otevřít PDF&#10;Ctrl+N   Nové prázdné PDF&#10;Ctrl+S   Uložit PDF&#10;Ctrl+Shift+S   Uložit PDF jako&#10;Ctrl+H   Historie změn&#10;Ctrl+F   Najít text&#10;Ctrl+C   Zkopírovat vybraný text&#10;Ctrl+Z / Ctrl+Y   Zpět / znovu&#10;Ctrl+Tab / Ctrl+Shift+Tab   Přepnout kartu&#10;Ctrl+W   Zavřít kartu&#10;Page Up / Page Down   Posun o obrazovku&#10;Ctrl+kolečko myši   Přiblížit nebo oddálit u kurzoru&#10;Mezerník+tažení myší   Posunout stránku&#10;Ctrl+plus / mínus   Změnit přiblížení&#10;Ctrl+0   Skutečná velikost&#10;Esc   Ukončit nástroj nebo zavřít vyhledávání</value></data>
+  <data name="StrokeAddFailed" xml:space="preserve"><value>Tah pera se nepodařilo přidat.</value></data>
+  <data name="StrokeStyleFailed" xml:space="preserve"><value>Vzhled tahu pera se nepodařilo nastavit.</value></data>
+  <data name="SystemDefault" xml:space="preserve"><value>Podle systému (výchozí)</value></data>
+  <data name="TextAdded" xml:space="preserve"><value>Text přidán</value></data>
+  <data name="TextColorFailed" xml:space="preserve"><value>Barvu textu se nepodařilo nastavit.</value></data>
+  <data name="TextEncodeFailed" xml:space="preserve"><value>Text se nepodařilo zakódovat do PDF.</value></data>
+  <data name="TextFile" xml:space="preserve"><value>Textový soubor</value></data>
+  <data name="TextFontEmbedFailed" xml:space="preserve"><value>Písmo nového textu se nepodařilo vložit do PDF.</value></data>
+  <data name="TextInsertFailed" xml:space="preserve"><value>Text se na tuto stránku nepodařilo vložit.</value></data>
+  <data name="TextObjectCreateFailed" xml:space="preserve"><value>Textový objekt se nepodařilo vytvořit.</value></data>
+  <data name="TextPlacementFailed" xml:space="preserve"><value>Text se nepodařilo umístit.</value></data>
+  <data name="TextPositionReadFailed" xml:space="preserve"><value>Polohu původního textu se nepodařilo zjistit.</value></data>
+  <data name="TextRemovalFailed" xml:space="preserve"><value>Původní text se nepodařilo odstranit.</value></data>
+  <data name="TextReplaced" xml:space="preserve"><value>Text nahrazen</value></data>
+  <data name="TextReplacementFailed" xml:space="preserve"><value>Náhradní text se nepodařilo vložit.</value></data>
+  <data name="TextSizeReadFailed" xml:space="preserve"><value>Velikost původního textu se nepodařilo zjistit.</value></data>
+  <data name="Theme" xml:space="preserve"><value>Vzhled</value></data>
+  <data name="ThirdPartyNotices" xml:space="preserve"><value>Licence třetích stran</value></data>
+  <data name="TogglePages" xml:space="preserve"><value>Zobrazit nebo skrýt navigaci po stránkách</value></data>
+  <data name="ToggleTools" xml:space="preserve"><value>Zobrazit nebo skrýt nástroje úprav</value></data>
+  <data name="TwoPages" xml:space="preserve"><value>Dvě stránky</value></data>
+  <data name="TwoPagesTip" xml:space="preserve"><value>Přepnout zobrazení dvou stránek vedle sebe v každém řádku</value></data>
+  <data name="Tools" xml:space="preserve"><value>Nástroje</value></data>
+  <data name="UnableToFind" xml:space="preserve"><value>Vyhledávání selhalo</value></data>
+  <data name="Undo" xml:space="preserve"><value>Zpět</value></data>
+  <data name="Undone" xml:space="preserve"><value>Změna vrácena</value></data>
+  <data name="UndoTip" xml:space="preserve"><value>Zpět (Ctrl+Z)</value></data>
+  <data name="UnsavedChanges" xml:space="preserve"><value>Neuložené změny</value></data>
+  <data name="UnsupportedSecurity" xml:space="preserve"><value>Tento dokument PDF používá nepodporované zabezpečení.</value></data>
+  <data name="UntitledFilename" xml:space="preserve"><value>Bez názvu.pdf</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>Paperline {0} je k dispozici na GitHubu.</value></data>
+  <data name="UpdateFailed" xml:space="preserve"><value>Aktualizace selhala. {0}</value></data>
+  <data name="UpdateInstalled" xml:space="preserve"><value>Paperline {0} je nainstalovaný. Dokončete aktualizaci restartováním aplikace.</value></data>
+  <data name="UpdateNeedsRestart" xml:space="preserve"><value>Spustitelný soubor byl aktualizován. Dokončete aktualizaci restartováním aplikace Paperline.</value></data>
+  <data name="UpdateTimeout" xml:space="preserve"><value>Kontrola aktualizací vypršela. Zkuste to znovu v nabídce O aplikaci.</value></data>
+  <data name="UpToDate" xml:space="preserve"><value>Paperline {0} je aktuální.</value></data>
+  <data name="VersionPlatform" xml:space="preserve"><value>Verze {0} · {1} {2}</value></data>
+  <data name="VersionRestored" xml:space="preserve"><value>Verze obnovena</value></data>
+  <data name="ViewReleases" xml:space="preserve"><value>Zobrazit vydání</value></data>
+  <data name="WrongPassword" xml:space="preserve"><value>Zadané heslo soubor neodemklo.</value></data>
+  <data name="ZeroMatches" xml:space="preserve"><value>0 výsledků</value></data>
+  <data name="ZoomIn" xml:space="preserve"><value>Přiblížit</value></data>
+  <data name="ZoomOut" xml:space="preserve"><value>Oddálit</value></data>
+</root>

@@ -1,0 +1,278 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Paperline"
+        x:Class="Paperline.MainWindow" Title="Paperline PDF"
+        Icon="/Assets/Paperline.ico" Width="1180" Height="820" MinWidth="830" MinHeight="540"
+        WindowStartupLocation="CenterScreen" DragDrop.AllowDrop="True">
+  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="16,10">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+        <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+          <Border Width="34" Height="34" CornerRadius="9" Background="{DynamicResource Accent}">
+            <PathIcon Data="{StaticResource DocumentIcon}" Width="20" Height="20" Foreground="White" />
+          </Border>
+          <TextBlock Text="Paperline" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+          <Button x:Name="OpenButton" Classes="cmd" ToolTip.Tip="{Binding Labels[OpenPdfTip], Source={x:Static local:Localization.Current}}" AutomationProperties.Name="{Binding Labels[OpenPdf], Source={x:Static local:Localization.Current}}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <PathIcon Data="{StaticResource OpenIcon}" />
+              <TextBlock Text="{Binding Labels[Open], Source={x:Static local:Localization.Current}}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <StackPanel x:Name="DocumentButtons" Orientation="Horizontal" Spacing="4" IsVisible="False">
+            <Button x:Name="SaveButton" Classes="cmd" ToolTip.Tip="{Binding Labels[SaveTip], Source={x:Static local:Localization.Current}}" AutomationProperties.Name="{Binding Labels[Save], Source={x:Static local:Localization.Current}}">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <PathIcon Data="{StaticResource SaveIcon}" />
+                <TextBlock Text="{Binding Labels[Save], Source={x:Static local:Localization.Current}}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="SaveAsButton" Classes="cmd"
+                    ToolTip.Tip="{Binding Labels[SaveAsTip], Source={x:Static local:Localization.Current}}" AutomationProperties.Name="{Binding Labels[SaveAs], Source={x:Static local:Localization.Current}}">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <PathIcon Data="{StaticResource SaveAsIcon}" />
+                <TextBlock Text="{Binding Labels[SaveAs], Source={x:Static local:Localization.Current}}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Border Width="1" Height="23" Margin="4,0" Background="{DynamicResource Line}" />
+            <Button x:Name="UndoButton" Classes="cmd icon" ToolTip.Tip="{Binding Labels[UndoTip], Source={x:Static local:Localization.Current}}" AutomationProperties.Name="{Binding Labels[Undo], Source={x:Static local:Localization.Current}}">
+              <PathIcon Data="{StaticResource UndoIcon}" />
+            </Button>
+            <Button x:Name="RedoButton" Classes="cmd icon" ToolTip.Tip="{Binding Labels[RedoTip], Source={x:Static local:Localization.Current}}" AutomationProperties.Name="{Binding Labels[Redo], Source={x:Static local:Localization.Current}}">
+              <PathIcon Data="{StaticResource RedoIcon}" />
+            </Button>
+            <Button x:Name="HistoryButton" Classes="cmd icon" ToolTip.Tip="{Binding Labels[ChangeHistoryTip], Source={x:Static local:Localization.Current}}" AutomationProperties.Name="{Binding Labels[ChangeHistory], Source={x:Static local:Localization.Current}}">
+              <PathIcon Data="{StaticResource HistoryIcon}" />
+            </Button>
+            <Button x:Name="SearchButton" Classes="cmd icon" ToolTip.Tip="{Binding Labels[FindTextTip], Source={x:Static local:Localization.Current}}" AutomationProperties.Name="{Binding Labels[FindText], Source={x:Static local:Localization.Current}}">
+              <PathIcon Data="{StaticResource SearchIcon}" />
+            </Button>
+            <Border Width="1" Height="23" Margin="4,0" Background="{DynamicResource Line}" />
+            <Button x:Name="ToolsButton" Classes="cmd" ToolTip.Tip="{Binding Labels[ToggleTools], Source={x:Static local:Localization.Current}}" AutomationProperties.Name="{Binding Labels[Tools], Source={x:Static local:Localization.Current}}">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <PathIcon Data="{StaticResource ToolsIcon}" />
+                <TextBlock Text="{Binding Labels[Tools], Source={x:Static local:Localization.Current}}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="PagesButton" Classes="cmd" ToolTip.Tip="{Binding Labels[TogglePages], Source={x:Static local:Localization.Current}}" AutomationProperties.Name="{Binding Labels[Pages], Source={x:Static local:Localization.Current}}">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <PathIcon Data="{StaticResource PagesIcon}" />
+                <TextBlock Text="{Binding Labels[Pages], Source={x:Static local:Localization.Current}}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+          <Button Classes="cmd icon" ToolTip.Tip="{Binding Labels[MoreCommands], Source={x:Static local:Localization.Current}}" AutomationProperties.Name="{Binding Labels[MoreCommands], Source={x:Static local:Localization.Current}}">
+            <PathIcon Data="{StaticResource MoreIcon}" />
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem x:Name="NewMenu" Header="{Binding Labels[NewBlankPdf], Source={x:Static local:Localization.Current}}" />
+                <MenuItem x:Name="CombineMenu" Header="{Binding Labels[CombinePdfsEllipsis], Source={x:Static local:Localization.Current}}" />
+                <MenuItem x:Name="CloseMenu" Header="{Binding Labels[ClosePdf], Source={x:Static local:Localization.Current}}" />
+                <Separator />
+                <MenuItem Header="{Binding Labels[Theme], Source={x:Static local:Localization.Current}}">
+                  <MenuItem x:Name="SystemThemeMenu" Header="{Binding Labels[SystemDefault], Source={x:Static local:Localization.Current}}" ToggleType="Radio" GroupName="Theme" IsChecked="True" />
+                  <MenuItem x:Name="LightThemeMenu" Header="{Binding Labels[Light], Source={x:Static local:Localization.Current}}" ToggleType="Radio" GroupName="Theme" />
+                  <MenuItem x:Name="DarkThemeMenu" Header="{Binding Labels[Dark], Source={x:Static local:Localization.Current}}" ToggleType="Radio" GroupName="Theme" />
+                </MenuItem>
+                <MenuItem Header="{Binding Labels[Language], Source={x:Static local:Localization.Current}}">
+                  <MenuItem x:Name="SystemLanguageMenu" Header="{Binding Labels[SystemDefault], Source={x:Static local:Localization.Current}}" ToggleType="Radio" GroupName="Language" />
+                  <MenuItem x:Name="EnglishLanguageMenu" Header="English" ToggleType="Radio" GroupName="Language" />
+                  <MenuItem x:Name="CzechLanguageMenu" Header="Čeština" ToggleType="Radio" GroupName="Language" />
+                </MenuItem>
+                <MenuItem x:Name="ShortcutsMenu" Header="{Binding Labels[Shortcuts], Source={x:Static local:Localization.Current}}" />
+                <MenuItem x:Name="AboutMenu" Header="About Paperline PDF" />
+                <MenuItem x:Name="NoticesMenu" Header="{Binding Labels[ThirdPartyNotices], Source={x:Static local:Localization.Current}}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Border x:Name="TabBar" Grid.Row="1" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1"
+            Background="{DynamicResource Workspace}" IsVisible="False">
+      <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+        <TabStrip x:Name="PdfTabs" Margin="12,3,12,0" AutomationProperties.Name="{Binding Labels[OpenPdfs], Source={x:Static local:Localization.Current}}">
+          <TabStrip.Styles>
+            <Style Selector="TabStripItem">
+              <Setter Property="Padding" Value="10,2,4,3" />
+              <Setter Property="MinHeight" Value="34" />
+              <Setter Property="AutomationProperties.Name" Value="{Binding Caption}" />
+            </Style>
+          </TabStrip.Styles>
+          <TabStrip.ItemTemplate>
+            <DataTemplate>
+              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Location}" MaxWidth="185" FontSize="13"
+                           FontWeight="Medium" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <Ellipse Grid.Column="1" Width="6" Height="6" VerticalAlignment="Center"
+                         Fill="{DynamicResource Accent}" IsVisible="{Binding HasUnsavedChanges}"
+                         ToolTip.Tip="{Binding Labels[UnsavedChanges], Source={x:Static local:Localization.Current}}" />
+                <Button Grid.Column="2" Classes="cmd tab-close" Click="OnCloseTabClick"
+                        ToolTip.Tip="{Binding Labels[CloseTab], Source={x:Static local:Localization.Current}}" AutomationProperties.Name="{Binding Labels[CloseTab], Source={x:Static local:Localization.Current}}">
+                  <PathIcon Data="{StaticResource CloseIcon}" Width="12" Height="12" />
+                </Button>
+              </Grid>
+            </DataTemplate>
+          </TabStrip.ItemTemplate>
+        </TabStrip>
+      </ScrollViewer>
+    </Border>
+
+    <Border x:Name="SearchBar" Grid.Row="2" Padding="12,7" BorderBrush="{DynamicResource Line}"
+            BorderThickness="0,0,0,1" IsVisible="False">
+      <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right">
+        <TextBox x:Name="SearchInput" Width="250" Watermark="{Binding Labels[FindInPdf], Source={x:Static local:Localization.Current}}" AutomationProperties.Name="{Binding Labels[SearchTerm], Source={x:Static local:Localization.Current}}" />
+        <Button x:Name="FindButton" Classes="cmd active" Content="{Binding Labels[Find], Source={x:Static local:Localization.Current}}" />
+        <TextBlock x:Name="MatchCount" Classes="muted" Width="92" TextAlignment="Center" VerticalAlignment="Center" FontSize="12" />
+        <Button x:Name="PreviousMatchButton" Classes="cmd icon" ToolTip.Tip="{Binding Labels[PreviousMatch], Source={x:Static local:Localization.Current}}" AutomationProperties.Name="{Binding Labels[PreviousMatch], Source={x:Static local:Localization.Current}}">
+          <PathIcon Data="{StaticResource LeftIcon}" />
+        </Button>
+        <Button x:Name="NextMatchButton" Classes="cmd icon" ToolTip.Tip="{Binding Labels[NextMatch], Source={x:Static local:Localization.Current}}" AutomationProperties.Name="{Binding Labels[NextMatch], Source={x:Static local:Localization.Current}}">
+          <PathIcon Data="{StaticResource RightIcon}" />
+        </Button>
+        <Button x:Name="CloseSearchButton" Classes="cmd icon" ToolTip.Tip="{Binding Labels[CloseSearch], Source={x:Static local:Localization.Current}}" AutomationProperties.Name="{Binding Labels[CloseSearch], Source={x:Static local:Localization.Current}}">
+          <PathIcon Data="{StaticResource CloseIcon}" />
+        </Button>
+      </StackPanel>
+    </Border>
+
+    <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" Background="{DynamicResource Workspace}">
+      <Border x:Name="PagesPanel" Grid.Column="2" Width="215" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}"
+              BorderThickness="1,0,0,0" IsVisible="False">
+        <Grid RowDefinitions="Auto,Auto,*">
+          <Grid ColumnDefinitions="*,Auto" Margin="16,11,9,5">
+            <TextBlock Text="{Binding Labels[Navigation], Source={x:Static local:Localization.Current}}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <Button x:Name="ClosePagesButton" Grid.Column="1" Classes="cmd icon" AutomationProperties.Name="{Binding Labels[CloseNavigation], Source={x:Static local:Localization.Current}}">
+              <PathIcon Data="{StaticResource CloseIcon}" />
+            </Button>
+          </Grid>
+          <Grid Grid.Row="1" Margin="12,0,12,8" ColumnDefinitions="*,*" ColumnSpacing="4">
+            <Button x:Name="ThumbnailsButton" Classes="cmd active" Content="{Binding Labels[Pages], Source={x:Static local:Localization.Current}}" HorizontalAlignment="Stretch" />
+            <Button x:Name="OutlineButton" Grid.Column="1" Classes="cmd" Content="{Binding Labels[Bookmarks], Source={x:Static local:Localization.Current}}" HorizontalAlignment="Stretch" />
+          </Grid>
+          <ListBox x:Name="PageList" Grid.Row="2" Margin="8,0,8,6" Background="Transparent" BorderThickness="0"
+                   AutomationProperties.Name="{Binding Labels[PageThumbnails], Source={x:Static local:Localization.Current}}" SelectionMode="Single">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="local:Thumbnail">
+                <StackPanel Margin="3,5" Spacing="5" HorizontalAlignment="Center">
+                  <Border Width="109" Height="139" CornerRadius="4" Background="{DynamicResource Workspace}"
+                          BorderBrush="{DynamicResource Line}" BorderThickness="1" ClipToBounds="True">
+                    <Image Source="{Binding Bitmap}" Stretch="Uniform" />
+                  </Border>
+                  <TextBlock Text="{Binding Number}" FontSize="11" HorizontalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <ListBox x:Name="OutlineList" Grid.Row="2" Margin="8,0,8,6" Background="Transparent" IsVisible="False"
+                   BorderThickness="0" AutomationProperties.Name="{Binding Labels[Bookmarks], Source={x:Static local:Localization.Current}}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="local:BookmarkRow">
+                <TextBlock Text="{Binding Title}" Margin="{Binding Indent}" TextWrapping="Wrap" FontSize="12" />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock x:Name="OutlineEmpty" Grid.Row="2" Margin="16,12" Classes="muted" IsVisible="False"
+                     Text="{Binding Labels[NoBookmarks], Source={x:Static local:Localization.Current}}" TextWrapping="Wrap" />
+        </Grid>
+      </Border>
+
+      <Grid Grid.Column="1" ClipToBounds="True">
+        <ScrollViewer x:Name="DocumentScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                      IsVisible="False" Focusable="False" BringIntoViewOnFocusChange="False">
+          <Canvas x:Name="PageStack" HorizontalAlignment="Center" VerticalAlignment="Top"
+                  Focusable="True" Background="Transparent" AutomationProperties.Name="{Binding Labels[PdfPages], Source={x:Static local:Localization.Current}}" />
+        </ScrollViewer>
+        <StackPanel x:Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="19" Margin="24">
+          <Border Width="82" Height="82" CornerRadius="24" HorizontalAlignment="Center" Background="{DynamicResource Tint}">
+            <PathIcon Data="{StaticResource DocumentIcon}" Width="43" Height="43" Foreground="{DynamicResource AccentText}" />
+          </Border>
+          <StackPanel Spacing="7">
+            <TextBlock Text="{Binding Labels[OpenAPdf], Source={x:Static local:Localization.Current}}" FontSize="32" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding Labels[DropPdfHere], Source={x:Static local:Localization.Current}}" Classes="muted" FontSize="14" HorizontalAlignment="Center" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center">
+            <Button x:Name="EmptyOpenButton" Classes="primary" Content="{Binding Labels[ChoosePdf], Source={x:Static local:Localization.Current}}" />
+            <Button x:Name="EmptyNewButton" Classes="cmd" Content="{Binding Labels[NewBlankPdf], Source={x:Static local:Localization.Current}}" />
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+
+      <Border x:Name="ToolsPanel" Width="253" Background="{DynamicResource Surface}"
+              BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" IsVisible="False">
+        <Grid RowDefinitions="Auto,*">
+          <Grid ColumnDefinitions="*,Auto" Margin="16,11,9,5">
+            <TextBlock Text="{Binding Labels[Tools], Source={x:Static local:Localization.Current}}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <Button x:Name="CloseToolsButton" Grid.Column="1" Classes="cmd icon" AutomationProperties.Name="{Binding Labels[CloseTools], Source={x:Static local:Localization.Current}}">
+              <PathIcon Data="{StaticResource CloseIcon}" />
+            </Button>
+          </Grid>
+          <ScrollViewer Grid.Row="1" Padding="8,0,8,10" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="1">
+              <TextBlock Classes="section" Text="{Binding Labels[EditContent], Source={x:Static local:Localization.Current}}" Margin="9,5,0,4" />
+              <Button x:Name="ReplaceTextButton" Classes="cmd tool" Content="{Binding Labels[ReplaceText], Source={x:Static local:Localization.Current}}" />
+              <Button x:Name="AddTextButton" Classes="cmd tool" Content="{Binding Labels[AddText], Source={x:Static local:Localization.Current}}" />
+              <Button x:Name="AddImageButton" Classes="cmd tool" Content="{Binding Labels[AddImageEllipsis], Source={x:Static local:Localization.Current}}" />
+              <TextBlock Classes="section" Text="{Binding Labels[MarkUp], Source={x:Static local:Localization.Current}}" />
+              <Button x:Name="HighlightButton" Classes="cmd tool" Content="{Binding Labels[Highlight], Source={x:Static local:Localization.Current}}" />
+              <Button x:Name="PenButton" Classes="cmd tool" Content="{Binding Labels[DrawWithPen], Source={x:Static local:Localization.Current}}" />
+              <Button x:Name="NoteButton" Classes="cmd tool" Content="{Binding Labels[AddANote], Source={x:Static local:Localization.Current}}" />
+              <Button x:Name="RemoveMarkupButton" Classes="cmd tool" Content="{Binding Labels[RemoveMarkup], Source={x:Static local:Localization.Current}}" />
+              <TextBlock Classes="section" Text="{Binding Labels[OrganizePages], Source={x:Static local:Localization.Current}}" />
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="2">
+                <Button x:Name="RotateLeftButton" Classes="cmd tool" Content="{Binding Labels[RotateLeft], Source={x:Static local:Localization.Current}}" />
+                <Button x:Name="RotateRightButton" Grid.Column="1" Classes="cmd tool" Content="{Binding Labels[RotateRight], Source={x:Static local:Localization.Current}}" />
+              </Grid>
+              <Button x:Name="MovePageButton" Classes="cmd tool" Content="{Binding Labels[MovePageEllipsis], Source={x:Static local:Localization.Current}}" />
+              <Button x:Name="InsertPageButton" Classes="cmd tool" Content="{Binding Labels[InsertBlankPage], Source={x:Static local:Localization.Current}}" />
+              <Button x:Name="AppendButton" Classes="cmd tool" Content="{Binding Labels[AppendPdfsEllipsis], Source={x:Static local:Localization.Current}}" />
+              <Button x:Name="ExtractButton" Classes="cmd tool" Content="{Binding Labels[ExtractPagesEllipsis], Source={x:Static local:Localization.Current}}" />
+              <Button x:Name="DeletePageButton" Classes="cmd tool danger" Content="{Binding Labels[DeletePage], Source={x:Static local:Localization.Current}}" />
+              <TextBlock Classes="section" Text="{Binding Labels[Export], Source={x:Static local:Localization.Current}}" />
+              <Button x:Name="ExportImageButton" Classes="cmd tool" Content="{Binding Labels[PageAsPngEllipsis], Source={x:Static local:Localization.Current}}" />
+              <Button x:Name="ExportTextButton" Classes="cmd tool" Content="{Binding Labels[DocumentAsTextEllipsis], Source={x:Static local:Localization.Current}}" />
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <Border x:Name="ReaderFooter" Grid.Row="4" Padding="13,5" BorderBrush="{DynamicResource Line}"
+            BorderThickness="0,1,0,0" IsVisible="False">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5" VerticalAlignment="Center">
+          <Button x:Name="DoneToolButton" Classes="cmd active" Content="{Binding Labels[ExitTool], Source={x:Static local:Localization.Current}}" IsVisible="False" />
+          <TextBlock x:Name="ActivityText" Grid.Column="1" Classes="muted" TextTrimming="CharacterEllipsis"
+                     FontSize="12" VerticalAlignment="Center" />
+        </Grid>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <Button x:Name="PreviousPageButton" Classes="cmd icon" ToolTip.Tip="{Binding Labels[PreviousPage], Source={x:Static local:Localization.Current}}" AutomationProperties.Name="{Binding Labels[PreviousPage], Source={x:Static local:Localization.Current}}">
+            <PathIcon Data="{StaticResource LeftIcon}" />
+          </Button>
+          <TextBox x:Name="PageNumberInput" Width="53" TextAlignment="Center" Padding="4,5" AutomationProperties.Name="{Binding Labels[PageNumber], Source={x:Static local:Localization.Current}}" />
+          <TextBlock x:Name="PageTotal" Classes="muted" Margin="4,0" VerticalAlignment="Center" FontSize="12" />
+          <Button x:Name="NextPageButton" Classes="cmd icon" ToolTip.Tip="{Binding Labels[NextPage], Source={x:Static local:Localization.Current}}" AutomationProperties.Name="{Binding Labels[NextPage], Source={x:Static local:Localization.Current}}">
+            <PathIcon Data="{StaticResource RightIcon}" />
+          </Button>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <Button x:Name="FitPageButton" Classes="cmd" Content="{Binding Labels[FitPage], Source={x:Static local:Localization.Current}}" />
+          <Button x:Name="FitWidthButton" Classes="cmd active" Content="{Binding Labels[FitWidth], Source={x:Static local:Localization.Current}}" />
+          <Button x:Name="PageLayoutButton" Classes="cmd" Content="{Binding Labels[TwoPages], Source={x:Static local:Localization.Current}}"
+                  ToolTip.Tip="{Binding Labels[TwoPagesTip], Source={x:Static local:Localization.Current}}" />
+          <Border Width="1" Height="21" Margin="4,0" Background="{DynamicResource Line}" />
+          <Button x:Name="ZoomOutButton" Classes="cmd icon" ToolTip.Tip="{Binding Labels[ZoomOut], Source={x:Static local:Localization.Current}}" AutomationProperties.Name="{Binding Labels[ZoomOut], Source={x:Static local:Localization.Current}}">
+            <PathIcon Data="{StaticResource MinusIcon}" />
+          </Button>
+          <Button x:Name="ActualSizeButton" Classes="cmd" Width="60" Content="100%" ToolTip.Tip="{Binding Labels[ActualSizeTip], Source={x:Static local:Localization.Current}}"
+                  AutomationProperties.Name="{Binding Labels[ActualSize], Source={x:Static local:Localization.Current}}" />
+          <Button x:Name="ZoomInButton" Classes="cmd icon" ToolTip.Tip="{Binding Labels[ZoomIn], Source={x:Static local:Localization.Current}}" AutomationProperties.Name="{Binding Labels[ZoomIn], Source={x:Static local:Localization.Current}}">
+            <PathIcon Data="{StaticResource PlusIcon}" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

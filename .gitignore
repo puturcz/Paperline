@@ -1,0 +1,6 @@
+bin/
+obj/
+publish/
+.vs/
+/Paperline-windows-x64.exe
+/Paperline-linux-x64

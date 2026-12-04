@@ -1,0 +1,155 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Paperline.App" RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="Surface">#FCFBFE</SolidColorBrush>
+          <SolidColorBrush x:Key="Workspace">#EEEDF4</SolidColorBrush>
+          <SolidColorBrush x:Key="Line">#E3E0ED</SolidColorBrush>
+          <SolidColorBrush x:Key="Ink">#222036</SolidColorBrush>
+          <SolidColorBrush x:Key="Muted">#655F77</SolidColorBrush>
+          <SolidColorBrush x:Key="Accent">#5744BE</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentHover">#4936AE</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentText">#503BB8</SolidColorBrush>
+          <SolidColorBrush x:Key="Tint">#EAE4FC</SolidColorBrush>
+          <SolidColorBrush x:Key="Hover">#F1EDF8</SolidColorBrush>
+          <SolidColorBrush x:Key="Danger">#AF314D</SolidColorBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="Surface">#22202C</SolidColorBrush>
+          <SolidColorBrush x:Key="Workspace">#191721</SolidColorBrush>
+          <SolidColorBrush x:Key="Line">#3B364C</SolidColorBrush>
+          <SolidColorBrush x:Key="Ink">#F3EFFC</SolidColorBrush>
+          <SolidColorBrush x:Key="Muted">#BCB4D1</SolidColorBrush>
+          <SolidColorBrush x:Key="Accent">#6652D0</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentHover">#7965E0</SolidColorBrush>
+          <SolidColorBrush x:Key="AccentText">#D2C5FF</SolidColorBrush>
+          <SolidColorBrush x:Key="Tint">#3A3059</SolidColorBrush>
+          <SolidColorBrush x:Key="Hover">#332C44</SolidColorBrush>
+          <SolidColorBrush x:Key="Danger">#FFA2B5</SolidColorBrush>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+
+      <FontFamily x:Key="UiFont">avares://Avalonia.Fonts.Inter/Assets#Inter</FontFamily>
+      <StreamGeometry x:Key="DocumentIcon">M5,2 L13,2 19,8 19,22 5,22 Z M7,4 L7,20 17,20 17,10 12,10 12,4 Z M14,5.8 L14,8 16.2,8 Z M8.7,12.5 L15.3,12.5 15.3,14 8.7,14 Z M8.7,16.3 L14.3,16.3 14.3,17.8 8.7,17.8 Z</StreamGeometry>
+      <StreamGeometry x:Key="OpenIcon">M2,6 L9,6 11,8 22,8 19,19 2,19 Z M4,8 L4,17 17.5,17 19.5,10 10,10 8,8 Z</StreamGeometry>
+      <StreamGeometry x:Key="SaveIcon">M4,3 L17,3 21,7 21,21 3,21 3,3 Z M5,5 L5,19 7,19 7,13 17,13 17,19 19,19 19,8 16,5 16,10 7,10 7,5 Z M9,5 L9,8 14,8 14,5 Z M9,15 L9,19 15,19 15,15 Z</StreamGeometry>
+      <StreamGeometry x:Key="SaveAsIcon">M3,3 L15,3 19,7 19,10 17,10 17,8 14,5 14,9 6,9 6,5 5,5 5,19 10,19 10,21 3,21 Z M8,5 L8,7 12,7 12,5 Z M12,17.5 L19,10.5 22,13.5 15,20.5 11,21.5 Z M13.5,18.3 L13.2,19.2 14.2,19 20,13.3 19.2,12.5 Z</StreamGeometry>
+      <StreamGeometry x:Key="PagesIcon">M3,4 L21,4 21,20 3,20 Z M5,6 L5,18 9,18 9,6 Z M11,6 L11,18 19,18 19,6 Z</StreamGeometry>
+      <StreamGeometry x:Key="ToolsIcon">M4,5 L20,5 20,7 4,7 Z M4,11 L20,11 20,13 4,13 Z M4,17 L20,17 20,19 4,19 Z M7,3 L10,3 10,9 7,9 Z M14,9 L17,9 17,15 14,15 Z M8,15 L11,15 11,21 8,21 Z</StreamGeometry>
+      <StreamGeometry x:Key="SearchIcon">M10,3 A7,7 0 1 0 14.2,15.6 L20,21.4 21.4,20 15.6,14.2 A7,7 0 0 0 10,3 Z M10,5 A5,5 0 1 1 10,15 A5,5 0 0 1 10,5 Z</StreamGeometry>
+      <StreamGeometry x:Key="MoreIcon">M5,10 A2,2 0 1 0 5,14 A2,2 0 0 0 5,10 Z M12,10 A2,2 0 1 0 12,14 A2,2 0 0 0 12,10 Z M19,10 A2,2 0 1 0 19,14 A2,2 0 0 0 19,10 Z</StreamGeometry>
+      <StreamGeometry x:Key="CloseIcon">M5.5,4 L12,10.5 18.5,4 20,5.5 13.5,12 20,18.5 18.5,20 12,13.5 5.5,20 4,18.5 10.5,12 4,5.5 Z</StreamGeometry>
+      <StreamGeometry x:Key="LeftIcon">M14.7,5 L7.7,12 14.7,19 16,17.7 10.3,12 16,6.3 Z</StreamGeometry>
+      <StreamGeometry x:Key="RightIcon">M9.3,5 L16.3,12 9.3,19 8,17.7 13.7,12 8,6.3 Z</StreamGeometry>
+      <StreamGeometry x:Key="MinusIcon">M4,11 L20,11 20,13 4,13 Z</StreamGeometry>
+      <StreamGeometry x:Key="PlusIcon">M11,4 L13,4 13,11 20,11 20,13 13,13 13,20 11,20 11,13 4,13 4,11 11,11 Z</StreamGeometry>
+      <StreamGeometry x:Key="UndoIcon">M8,4 L3,9 8,14 9.4,12.6 6.8,10 14,10 A4,4 0 0 1 14,18 L12,18 12,20 14,20 A6,6 0 0 0 14,8 L6.8,8 9.4,5.4 Z</StreamGeometry>
+      <StreamGeometry x:Key="RedoIcon">M16,4 L21,9 16,14 14.6,12.6 17.2,10 10,10 A4,4 0 0 0 10,18 L12,18 12,20 10,20 A6,6 0 0 1 10,8 L17.2,8 14.6,5.4 Z</StreamGeometry>
+      <StreamGeometry x:Key="HistoryIcon">M12,3 A9,9 0 1 1 3.6,15.2 L5.5,14.5 A7,7 0 1 0 5.9,8.5 L9,8.5 9,10.5 2,10.5 2,3.5 4,3.5 4,7.3 A9,9 0 0 1 12,3 Z M11,7 L13,7 13,11.5 16.7,13.8 15.7,15.5 11,12.6 Z</StreamGeometry>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#5744BE" />
+        <ColorPaletteResources x:Key="Dark" Accent="#917CF1" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <Style Selector="Window">
+      <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+      <Setter Property="Background" Value="{DynamicResource Surface}" />
+    </Style>
+    <Style Selector="Button.cmd">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Padding" Value="9,5" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="Button.cmd:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Hover}" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+    <Style Selector="Button.cmd:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Tint}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+    </Style>
+    <Style Selector="Button.cmd:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+      <Setter Property="Opacity" Value="0.5" />
+    </Style>
+    <Style Selector="Button.cmd.active">
+      <Setter Property="Background" Value="{DynamicResource Tint}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+    </Style>
+    <Style Selector="Button.cmd.icon">
+      <Setter Property="Width" Value="34" />
+      <Setter Property="Height" Value="34" />
+      <Setter Property="Padding" Value="6" />
+    </Style>
+    <Style Selector="Button.cmd.tool">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="MinHeight" Value="34" />
+    </Style>
+    <Style Selector="Button.cmd.tab-close">
+      <Setter Property="MinHeight" Value="23" />
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="CornerRadius" Value="5" />
+    </Style>
+    <Style Selector="Button.danger">
+      <Setter Property="Foreground" Value="{DynamicResource Danger}" />
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="{DynamicResource Accent}" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="14,8" />
+      <Setter Property="MinHeight" Value="38" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentHover}" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Accent}" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="PathIcon">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+    </Style>
+    <Style Selector="ListBoxItem">
+      <Setter Property="CornerRadius" Value="7" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+    </Style>
+    <Style Selector="TextBlock.section">
+      <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="LetterSpacing" Value="0.35" />
+      <Setter Property="Margin" Value="9,15,0,4" />
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Background" Value="{DynamicResource Surface}" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    </Style>
+  </Application.Styles>
+</Application>
