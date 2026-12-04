@@ -103,7 +103,8 @@ internal sealed class GitHubUpdater(HttpClient client)
         throw new InvalidOperationException(Translate("ReleaseMissingAsset", FormatVersion(version), assetName));
     }
 
-    internal async Task InstallAsync(PortableExecutable executable, ReleaseAsset release, CancellationToken cancellation)
+    internal async Task InstallAsync(PortableExecutable executable, ReleaseAsset release, CancellationToken cancellation,
+        IProgress<double>? progress = null)
     {
         if (!executable.IsCurrent())
             throw new IOException(Translate("ExecutableChanged"));
@@ -119,14 +120,15 @@ internal sealed class GitHubUpdater(HttpClient client)
         var destination = executable.CreateDownloadPath();
         try
         {
-            await DownloadAsync(release, destination, cancellation).ConfigureAwait(false);
+            await DownloadAsync(release, destination, cancellation, progress).ConfigureAwait(false);
             ValidateExecutable(destination);
             executable.Install(destination, cancellation);
         }
         finally { PortableExecutable.TryDelete(destination); }
     }
 
-    private async Task DownloadAsync(ReleaseAsset release, string destination, CancellationToken cancellation)
+    private async Task DownloadAsync(ReleaseAsset release, string destination, CancellationToken cancellation,
+        IProgress<double>? progress)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
         deadline.CancelAfter(TimeSpan.FromMinutes(8));
@@ -143,6 +145,7 @@ internal sealed class GitHubUpdater(HttpClient client)
         using var checksum = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         var buffer = new byte[128 * 1024];
         long written = 0;
+        var lastReported = Environment.TickCount64;
         int read;
         while ((read = await input.ReadAsync(buffer, token).ConfigureAwait(false)) > 0)
         {
@@ -150,6 +153,12 @@ internal sealed class GitHubUpdater(HttpClient client)
             if (written > release.Size) throw new InvalidDataException(Translate("DownloadSizeExceeded"));
             checksum.AppendData(buffer, 0, read);
             await output.WriteAsync(buffer.AsMemory(0, read), token).ConfigureAwait(false);
+            var now = Environment.TickCount64;
+            if (now - lastReported >= 80 || written == release.Size)
+            {
+                progress?.Report(written * 100d / release.Size);
+                lastReported = now;
+            }
         }
         if (written != release.Size || !CryptographicOperations.FixedTimeEquals(checksum.GetHashAndReset(), release.Digest))
             throw new InvalidDataException(Translate("DownloadChecksumMismatch"));

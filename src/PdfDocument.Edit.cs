@@ -11,23 +11,100 @@ internal sealed unsafe partial class PdfDocument
     {
         return WithText<TextTarget?>(index, (page, text) =>
         {
-            var character = CharacterAt(page, text, point, 5);
-            if (character < 0) return null;
-            var obj = FPDFText_GetTextObject(text, character);
-            if (obj == 0 || FPDFTextObj_GetTextRenderMode(obj) is 3 or 7) return null;
-            var count = FPDFPage_CountObjects(page);
-            for (var objectIndex = 0; objectIndex < count; objectIndex++)
-            {
-                if (FPDFPage_GetObject(page, objectIndex) != obj) continue;
-                var existing = ReadObjectText(obj, text);
-                return string.IsNullOrWhiteSpace(existing) ? null : new TextTarget(objectIndex, existing);
-            }
-
-            return null;
+            var obj = VisibleTextObjectAt(page, text, point);
+            if (obj == 0) return null;
+            var run = ObjectIndex(page, obj);
+            if (run < 0) return null;
+            var value = ReadObjectText(obj, text);
+            return string.IsNullOrWhiteSpace(value) ? null : new TextTarget(run, value, ReadFormat(obj, index, run));
         });
     }
 
-    internal void ReplaceText(int index, TextTarget target, string replacement)
+    internal PdfTextFormat? FormatAt(int index, PagePoint point) =>
+        WithText<PdfTextFormat?>(index, (page, text) =>
+        {
+            var obj = VisibleTextObjectAt(page, text, point);
+            return obj == 0 ? null : ReadFormat(obj, index, ObjectIndex(page, obj));
+        });
+
+    private static nint VisibleTextObjectAt(nint page, nint text, PagePoint point)
+    {
+        var index = CharacterAt(page, text, point, 5);
+        var obj = index < 0 ? 0 : FPDFText_GetTextObject(text, index);
+        return obj == 0 || FPDFTextObj_GetTextRenderMode(obj) is 3 or 7 ? 0 : obj;
+    }
+
+    private static int ObjectIndex(nint page, nint obj)
+    {
+        var count = FPDFPage_CountObjects(page);
+        for (var index = 0; index < count; index++)
+            if (FPDFPage_GetObject(page, index) == obj) return index;
+        return -1;
+    }
+
+    private static PdfTextFormat ReadFormat(nint obj, int page, int run)
+    {
+        var fallback = PdfTextFormat.Default;
+        var font = FPDFTextObj_GetFont(obj);
+        var name = FontName(font);
+        var flags = font == 0 ? 0 : Math.Max(0, FPDFFont_GetFlags(font));
+        var weight = font == 0 ? 0 : FPDFFont_GetWeight(font);
+        var family = (flags & 1) != 0 || name.Contains("Mono", StringComparison.OrdinalIgnoreCase)
+            || name.Contains("Courier", StringComparison.OrdinalIgnoreCase) ? PdfTextFamily.Mono
+            : (flags & 2) != 0 || name.Contains("Times", StringComparison.OrdinalIgnoreCase)
+                || name.Contains("Serif", StringComparison.OrdinalIgnoreCase) ? PdfTextFamily.Serif : PdfTextFamily.Sans;
+        var bold = weight >= 600 || (flags & 262144) != 0 || name.Contains("Bold", StringComparison.OrdinalIgnoreCase);
+        var italic = (flags & 64) != 0 || name.Contains("Italic", StringComparison.OrdinalIgnoreCase)
+            || name.Contains("Oblique", StringComparison.OrdinalIgnoreCase);
+        var size = FPDFTextObj_GetFontSize(obj, out var raw) != 0 && raw > 0 && float.IsFinite(raw) ? raw : fallback.Size;
+        if (FPDFPageObj_GetMatrix(obj, out var matrix) != 0) size *= TextScale(matrix);
+        var color = FPDFPageObj_GetFillColor(obj, out var r, out var g, out var b, out var a) != 0
+            ? a << 24 | r << 16 | g << 8 | b : fallback.Color;
+        if (name.Length > 7 && name[6] == '+') name = name[7..];
+        return new PdfTextFormat(family, size, bold, italic, color, run < 0 || name.Length == 0 ? null : new(page, run, name));
+    }
+
+    private static string FontName(nint font)
+    {
+        if (font == 0) return "";
+        const int length = 512;
+        var buffer = stackalloc byte[length];
+        var size = FPDFFont_GetBaseFontName(font, buffer, length);
+        return size is > 1 and <= length ? Encoding.UTF8.GetString(buffer, (int)size - 1) : "";
+    }
+
+    private static float TextScale(Matrix matrix)
+    {
+        var scale = MathF.Sqrt(matrix.C * matrix.C + matrix.D * matrix.D);
+        return scale > 0.0001f && float.IsFinite(scale) ? scale : 1;
+    }
+
+    internal double[] ReadTextBaselines(int index)
+    {
+        return WithText(index, (page, text) =>
+        {
+            var seen = new HashSet<nint>();
+            var lines = new HashSet<double>();
+            var width = FPDF_GetPageWidthF(page);
+            var height = FPDF_GetPageHeightF(page);
+            var count = FPDFText_CountChars(text);
+            for (var character = 0; character < count; character++)
+            {
+                var obj = FPDFText_GetTextObject(text, character);
+                if (obj == 0 || !seen.Add(obj) || FPDFTextObj_GetTextRenderMode(obj) is 3 or 7
+                    || FPDFText_GetCharOrigin(text, character, out var x, out var y) == 0
+                    || FPDFText_GetMatrix(text, character, out var matrix) == 0) continue;
+                var origin = ToView(page, x, y);
+                var along = ToView(page, x + matrix.A * 10, y + matrix.B * 10);
+                var dx = Math.Abs(along.X - origin.X) * width;
+                var dy = Math.Abs(along.Y - origin.Y) * height;
+                if (origin.Y is > 0 and < 1 && dx > 0 && dy <= dx * .05) lines.Add(origin.Y);
+            }
+            return lines.Order().ToArray();
+        });
+    }
+
+    internal void ReplaceText(int index, TextTarget target, string replacement, PdfTextFormat format)
     {
         WithPage(index, page =>
         {
@@ -38,21 +115,31 @@ internal sealed unsafe partial class PdfDocument
             {
                 RemoveObject(page, obj);
             }
-            else if (!TrySetExistingText(page, obj, replacement))
+            else if (target.Format.SameFontStyle(format)
+                && (replacement == target.Text || TrySetExistingText(page, obj, replacement)))
+            {
+                if (format.Size != target.Format.Size)
+                {
+                    Check(FPDFPageObj_GetMatrix(obj, out var matrix) != 0, "TextPositionReadFailed");
+                    Check(FPDFTextObj_SetFontSize(obj, format.Size / TextScale(matrix)) != 0, "TextSizeSetFailed");
+                }
+                if (format.Color != target.Format.Color) SetTextColor(obj, format.Color);
+            }
+            else
             {
                 Check(FPDFPageObj_GetMatrix(obj, out var matrix) != 0, "TextPositionReadFailed");
-                Check(FPDFTextObj_GetFontSize(obj, out var size) != 0, "TextSizeReadFailed");
-                var color = FPDFPageObj_GetFillColor(obj, out var r, out var g, out var b, out var a) != 0
-                    ? (r, g, b, a)
-                    : (32u, 34u, 52u, 255u);
-
-                var font = LoadEditFont(replacement);
+                var font = LoadEditFont(replacement, format);
                 try
                 {
-                    var newObject = CreateText(font, size, replacement, matrix, color);
-                    RemoveObject(page, obj);
-                    Check(FPDFPage_InsertObjectAtIndex(page, newObject, (nuint)target.ObjectIndex) != 0,
-                        "TextReplacementFailed");
+                    var newObject = CreateText(font, format.Size / TextScale(matrix), replacement, matrix, format.Color);
+                    var inserted = false;
+                    try
+                    {
+                        RemoveObject(page, obj);
+                        inserted = FPDFPage_InsertObjectAtIndex(page, newObject, (nuint)target.ObjectIndex) != 0;
+                        Check(inserted, "TextReplacementFailed");
+                    }
+                    finally { if (!inserted) FPDFPageObj_Destroy(newObject); }
                 }
                 finally { FPDFFont_Close(font); }
             }
@@ -68,10 +155,14 @@ internal sealed unsafe partial class PdfDocument
         {
             if (FPDFText_SetText(obj, value) == 0) return false;
         }
+        return TextMatches(page, obj, replacement);
+    }
 
+    private static bool TextMatches(nint page, nint obj, string value)
+    {
         var text = FPDFText_LoadPage(page);
         if (text == 0) return false;
-        try { return ReadObjectText(obj, text) == replacement; }
+        try { return ReadObjectText(obj, text) == value; }
         finally { FPDFText_ClosePage(text); }
     }
 
@@ -93,53 +184,125 @@ internal sealed unsafe partial class PdfDocument
         FPDFPageObj_Destroy(obj);
     }
 
-    internal void AddText(int index, PagePoint location, string text, float size)
+    internal void AddText(int index, PagePoint location, string text, PdfTextFormat format)
     {
         WithPage(index, page =>
         {
-            var lines = text.ReplaceLineEndings("\n").Split('\n');
-            var font = LoadEditFont(text);
-            try
+            var sample = format.Sample;
+            if (sample is not null && sample.Page >= 0 && sample.Page < Info.PageCount && sample.Page != index)
             {
-                var lineHeight = size * 1.25 / FPDF_GetPageHeightF(page);
-                for (var i = 0; i < lines.Length; i++)
+                WithPage(sample.Page, source =>
                 {
-                    if (string.IsNullOrWhiteSpace(lines[i])) continue;
-                    var position = location with { Y = location.Y + lineHeight * i };
-                    var matrix = DisplayMatrix(page, position, 1, 1);
-                    var obj = CreateText(font, size, lines[i], matrix, (32, 34, 52, 255));
-                    Check(FPDFPage_InsertObject(page, obj) != 0, "TextInsertFailed");
-                }
-                GenerateContent(page);
+                    AddTextLines(page, location, text, format, SampleFont(source, sample));
+                    return 0;
+                });
             }
-            finally { FPDFFont_Close(font); }
+            else AddTextLines(page, location, text, format, sample?.Page == index ? SampleFont(page, sample) : 0);
             return 0;
         });
     }
 
-    private nint LoadEditFont(string text)
+    private static nint SampleFont(nint source, PdfFontSample sample)
     {
-        if (text.All(character => char.IsAscii(character)))
-        {
-            var standard = FPDFText_LoadStandardFont(_handle, "Helvetica");
-            if (standard != 0) return standard;
-        }
-
-        using var fontStream = new MemoryStream(EditingFont.Value, writable: false);
-        using var typeface = SKTypeface.FromStream(fontStream);
-        var printable = string.Concat(text.Where(character => character is not ('\r' or '\n')));
-        Check(typeface.ContainsGlyphs(printable),
-            "EditingFontMissingCharacters");
-        fixed (byte* bytes = EditingFont.Value)
-        {
-            var embedded = FPDFText_LoadFont(_handle, bytes, (uint)EditingFont.Value.Length, 2, 1);
-            if (embedded != 0) return embedded;
-        }
-        throw new PdfException(Translate("TextFontEmbedFailed"));
+        var obj = FPDFPage_GetObject(source, sample.ObjectIndex);
+        if (obj == 0 || FPDFPageObj_GetType(obj) != TextObject) return 0;
+        var font = FPDFTextObj_GetFont(obj);
+        var name = FontName(font);
+        if (name.Length > 7 && name[6] == '+') name = name[7..];
+        return name.Equals(sample.Name, StringComparison.Ordinal) ? font : 0;
     }
 
-    private nint CreateText(nint font, float size, string text, Matrix matrix,
-        (uint Red, uint Green, uint Blue, uint Alpha) color)
+    private void AddTextLines(nint page, PagePoint location, string text, PdfTextFormat format, nint sampleFont)
+    {
+        nint font = 0;
+        try
+        {
+            var lines = text.ReplaceLineEndings("\n").Split('\n');
+            var lineHeight = format.Size * 1.25 / FPDF_GetPageHeightF(page);
+            for (var index = 0; index < lines.Length; index++)
+            {
+                var line = lines[index];
+                if (string.IsNullOrWhiteSpace(line)) continue;
+                var position = location with { Y = location.Y + lineHeight * index };
+                var matrix = DisplayMatrix(page, position, 1, 1);
+                if (sampleFont != 0 && TryInsertSampleText(page, sampleFont, line, matrix, format)) continue;
+                if (font == 0) font = LoadEditFont(text, format);
+                InsertText(page, CreateText(font, format.Size, line, matrix, format.Color));
+            }
+            GenerateContent(page);
+        }
+        finally { if (font != 0) FPDFFont_Close(font); }
+    }
+
+    private bool TryInsertSampleText(nint page, nint font, string line, Matrix matrix, PdfTextFormat format)
+    {
+        nint obj;
+        try { obj = CreateText(font, format.Size, line, matrix, format.Color); }
+        catch (PdfException) { return false; }
+        InsertText(page, obj);
+        if (TextMatches(page, obj, line)) return true;
+        RemoveObject(page, obj);
+        return false;
+    }
+
+    private static void InsertText(nint page, nint obj)
+    {
+        if (FPDFPage_InsertObject(page, obj) != 0) return;
+        FPDFPageObj_Destroy(obj);
+        throw new PdfException(Translate("TextInsertFailed"));
+    }
+
+    private static readonly Dictionary<(PdfTextFamily, bool, bool), byte[]> TextFonts = [];
+
+    private nint LoadEditFont(string text, PdfTextFormat format)
+    {
+        var printable = string.Concat(text.Where(character => character is not ('\r' or '\n')));
+        if (printable.All(char.IsAscii))
+        {
+            var standard = FPDFText_LoadStandardFont(_handle, StandardFontName(format));
+            if (standard != 0) return standard;
+        }
+        var key = (format.Family, format.Bold, format.Italic);
+        if (!TextFonts.TryGetValue(key, out var data))
+        {
+            var family = format.Family.ToString();
+            var variant = format.Bold ? format.Italic ? "BoldItalic" : "Bold" : format.Italic ? "Italic" : "Regular";
+            using var stream = typeof(PdfDocument).Assembly.GetManifestResourceStream($"Paperline.Assets.Fonts.Liberation{family}-{variant}.ttf")!;
+            using var buffer = new MemoryStream();
+            stream.CopyTo(buffer);
+            TextFonts[key] = data = buffer.ToArray();
+        }
+        var font = TryEmbedFont(data, printable);
+        if (font != 0) return font;
+        font = TryEmbedFont(EditingFont.Value, printable);
+        if (font != 0) return font;
+        throw new PdfException(Translate("EditingFontMissingCharacters"));
+    }
+
+    private static string StandardFontName(PdfTextFormat format) => format.Family switch
+    {
+        PdfTextFamily.Serif => format.Bold ? format.Italic ? "Times-BoldItalic" : "Times-Bold"
+            : format.Italic ? "Times-Italic" : "Times-Roman",
+        PdfTextFamily.Mono => "Courier" + StandardSuffix(format),
+        _ => "Helvetica" + StandardSuffix(format)
+    };
+
+    private static string StandardSuffix(PdfTextFormat format) => format.Bold ? format.Italic ? "-BoldOblique" : "-Bold"
+        : format.Italic ? "-Oblique" : "";
+
+    private nint TryEmbedFont(byte[] data, string printable)
+    {
+        using var stream = new MemoryStream(data, writable: false);
+        using var typeface = SKTypeface.FromStream(stream);
+        if (typeface is null || !typeface.ContainsGlyphs(printable)) return 0;
+        fixed (byte* bytes = data)
+            return FPDFText_LoadFont(_handle, bytes, (uint)data.Length, 2, 1);
+    }
+
+    private static void SetTextColor(nint obj, uint color) => Check(
+        FPDFPageObj_SetFillColor(obj, color >> 16 & 255, color >> 8 & 255, color & 255, color >> 24) != 0, "TextColorFailed");
+
+    private nint CreateText(nint font, float size, string text, Matrix matrix, uint color)
     {
         var obj = FPDFPageObj_CreateTextObj(_handle, font, size);
         Check(obj != 0, "TextObjectCreateFailed");
@@ -150,8 +313,7 @@ internal sealed unsafe partial class PdfDocument
                 Check(FPDFText_SetText(obj, value) != 0, "TextEncodeFailed");
             }
             Check(FPDFPageObj_SetMatrix(obj, in matrix) != 0, "TextPlacementFailed");
-            Check(FPDFPageObj_SetFillColor(obj, color.Red, color.Green, color.Blue, color.Alpha) != 0,
-                "TextColorFailed");
+            SetTextColor(obj, color);
             return obj;
         }
         catch

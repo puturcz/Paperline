@@ -13,7 +13,7 @@ public sealed partial class MainWindow
     private void StepThroughHistory(int direction)
     {
         if (_busy || _activeTab is not { } tab) return;
-        RestoreRevision(tab.HistoryIndex + direction, Translate(direction < 0 ? Translate("Undone") : Translate("Redone")));
+        RestoreRevision(tab.HistoryIndex + direction, Translate(direction < 0 ? "Undone" : "Redone"));
     }
 
     private void RestoreRevision(int index, string status)

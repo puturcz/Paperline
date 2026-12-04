@@ -1,4 +1,3 @@
-using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -12,7 +11,7 @@ namespace Paperline;
 public sealed partial class MainWindow
 {
     private enum SaveChoice { Cancel, Discard, Save }
-    private sealed record PromptResult(string Text, float Size);
+    private sealed record PromptResult(string Text);
 
     private Window Dialog(string title, Control body, params Button[] buttons)
     {
@@ -95,7 +94,7 @@ public sealed partial class MainWindow
     }
 
     private Task<PromptResult?> PromptAsync(string title, string label, string initial = "", string? watermark = null,
-        string? hint = null, bool multiline = false, bool password = false, bool sizePicker = false, string? submit = null)
+        string? hint = null, bool multiline = false, bool password = false, string? submit = null)
     {
         var input = new TextBox
         {
@@ -117,62 +116,12 @@ public sealed partial class MainWindow
             body.Children.Add(detail);
         }
 
-        TextBox? fontSize = null;
-        TextBlock? sizeError = null;
-        if (sizePicker)
-        {
-            fontSize = new TextBox
-            {
-                Text = "14",
-                Width = 112,
-                MinHeight = 35,
-                TextAlignment = TextAlignment.Center
-            };
-            AutomationProperties.SetName(fontSize, Translate("FontSizePoints"));
-            var error = new TextBlock
-            {
-                Text = Translate("InvalidFontSize"),
-                IsVisible = false,
-                TextWrapping = TextWrapping.Wrap
-            };
-            sizeError = error;
-            fontSize.PropertyChanged += (_, change) =>
-            {
-                if (change.Property == TextBox.TextProperty) error.IsVisible = false;
-            };
-            body.Children.Add(new StackPanel
-            {
-                Orientation = Orientation.Horizontal, Spacing = 12, Margin = new Thickness(0, 5, 0, 0),
-                Children = { new TextBlock { Text = Translate("FontSizeLabel"), VerticalAlignment = VerticalAlignment.Center }, fontSize }
-            });
-            body.Children.Add(error);
-        }
-
         var cancel = DialogButton(Translate("Cancel"));
         var accept = DialogButton(submit ?? Translate("Apply"), primary: true);
         var dialog = Dialog(title, body, cancel, accept);
         cancel.IsCancel = true;
         cancel.Click += (_, _) => dialog.Close();
-        accept.Click += (_, _) =>
-        {
-            var size = 14m;
-            if (fontSize is not null)
-            {
-                var text = fontSize.Text?.Trim();
-                const NumberStyles style = NumberStyles.AllowDecimalPoint;
-                var valid = decimal.TryParse(text, style, Localization.Current.Culture, out size)
-                    || decimal.TryParse(text, style, CultureInfo.CurrentCulture, out size)
-                    || decimal.TryParse(text, style, CultureInfo.InvariantCulture, out size);
-                if (!valid || size is < 5 or > 180)
-                {
-                    sizeError!.IsVisible = true;
-                    fontSize.Focus();
-                    fontSize.SelectAll();
-                    return;
-                }
-            }
-            dialog.Close(new PromptResult(input.Text ?? "", (float)size));
-        };
+        accept.Click += (_, _) => dialog.Close(new PromptResult(input.Text ?? ""));
         dialog.Opened += (_, _) =>
         {
             input.Focus();

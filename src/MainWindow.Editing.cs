@@ -8,7 +8,7 @@ namespace Paperline;
 
 public sealed partial class MainWindow
 {
-    private enum EditTool { Read, ReplaceText, AddText, AddImage, Highlight, Pen, Note, RemoveMarkup }
+    private enum EditTool { Read, ReplaceText, AddText, CopyFormat, AddImage, Highlight, Pen, Note, RemoveMarkup }
     private EditTool _tool;
     private Dictionary<EditTool, Button> _toolButtons = [];
     private readonly Cursor _textCursor = new(StandardCursorType.Ibeam);
@@ -29,6 +29,7 @@ public sealed partial class MainWindow
         {
             [EditTool.ReplaceText] = ReplaceTextButton,
             [EditTool.AddText] = AddTextButton,
+            [EditTool.CopyFormat] = CopyFormatButton,
             [EditTool.AddImage] = AddImageButton,
             [EditTool.Highlight] = HighlightButton,
             [EditTool.Pen] = PenButton,
@@ -42,6 +43,7 @@ public sealed partial class MainWindow
         }
 
         AddImageButton.Click += async (_, _) => await CommandAsync(ChooseImageAsync);
+        OcrButton.Click += async (_, _) => await CommandAsync(RecognizeTextAsync);
         DoneToolButton.Click += (_, _) => SetTool(EditTool.Read);
         RotateLeftButton.Click += async (_, _) => await CommandAsync(() => RotateAsync(-1));
         RotateRightButton.Click += async (_, _) => await CommandAsync(() => RotateAsync(1));
@@ -70,6 +72,7 @@ public sealed partial class MainWindow
         view.Cursor = ToolCursor;
         view.PointerPressed += OnPagePressed;
         view.PointerMoved += OnPageMoved;
+        view.PointerExited += (_, _) => view.SetBaselineGuide(null);
         view.PointerReleased += OnPageReleased;
         view.PointerCaptureLost += (_, _) =>
         {
@@ -83,7 +86,8 @@ public sealed partial class MainWindow
         var annotate = available && info?.CanAnnotate == true;
         var organize = available && info?.CanOrganize == true;
         var copy = available && info?.CanCopy == true;
-        ReplaceTextButton.IsEnabled = AddTextButton.IsEnabled = AddImageButton.IsEnabled = editable;
+        ReplaceTextButton.IsEnabled = AddTextButton.IsEnabled = AddImageButton.IsEnabled = CopyFormatButton.IsEnabled = OcrButton.IsEnabled = editable;
+        SnapTextLines.IsEnabled = editable;
         HighlightButton.IsEnabled = PenButton.IsEnabled = NoteButton.IsEnabled = RemoveMarkupButton.IsEnabled = annotate;
         RotateLeftButton.IsEnabled = RotateRightButton.IsEnabled = InsertPageButton.IsEnabled = AppendButton.IsEnabled = organize;
         MovePageButton.IsEnabled = DeletePageButton.IsEnabled = organize && info!.PageCount > 1;
@@ -94,12 +98,16 @@ public sealed partial class MainWindow
     {
         _tool = tool;
         _imageToPlace = image;
+        SnapTextLines.IsVisible = tool == EditTool.AddText;
         _status = "";
         ClearSelection();
         foreach (var (mode, button) in _toolButtons) button.Classes.Set("active", mode == tool);
 
         foreach (var page in _visiblePages.Values)
+        {
             page.View.Cursor = ToolCursor;
+            page.View.SetBaselineGuide(null);
+        }
         UpdateCommands();
         if (_file is not null) PageStack.Focus();
     }
@@ -108,6 +116,7 @@ public sealed partial class MainWindow
     {
         EditTool.ReplaceText => Translate("ReplaceTextInstruction"),
         EditTool.AddText => Translate("AddTextInstruction"),
+        EditTool.CopyFormat => Translate("CopyTextFormatInstruction"),
         EditTool.AddImage => Translate("AddImageInstruction"),
         EditTool.Highlight => Translate("HighlightInstruction"),
         EditTool.Pen => Translate("PenInstruction"),
@@ -134,13 +143,14 @@ public sealed partial class MainWindow
         _gestureStart = null;
         _ink = null;
         view?.SetGesture(null, null);
+        view?.SetBaselineGuide(null);
         if (view is not null && pointer?.Captured == view) pointer.Capture(null);
     }
 
     private void OnPagePressed(object? sender, PointerPressedEventArgs e)
     {
         if (sender is not PdfCanvas view || _file is null || _busy
-            || !e.GetCurrentPoint(view).Properties.IsLeftButtonPressed) return;
+            || e.GetCurrentPoint(view).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed) return;
         ClearSelection();
         ActivatePage(view.Page);
         view.Focus();
@@ -155,6 +165,7 @@ public sealed partial class MainWindow
 
     private void OnPageMoved(object? sender, PointerEventArgs e)
     {
+        if (sender is PdfCanvas canvas) UpdateBaselineGuide(canvas, e);
         if (_gestureView is not { } view || !ReferenceEquals(sender, view)
             || !ReferenceEquals(e.Pointer, _gesturePointer) || _gestureStart is not PagePoint start) return;
         var screen = e.GetPosition(view);
@@ -182,6 +193,7 @@ public sealed partial class MainWindow
     {
         if (_gestureView is not { } view || !ReferenceEquals(sender, view)
             || !ReferenceEquals(e.Pointer, _gesturePointer)
+            || e.InitialPressMouseButton != MouseButton.Left
             || _gestureStart is not PagePoint start || _file is not { } current) return;
         var screen = e.GetPosition(view);
         var end = view.Position(screen);
@@ -189,6 +201,7 @@ public sealed partial class MainWindow
         var ink = _ink;
         var mode = _tool;
         var page = view.Page;
+        var snapText = ShouldSnapText(e.KeyModifiers);
         ActivatePage(page);
         EndGesture();
         e.Handled = true;
@@ -201,7 +214,8 @@ public sealed partial class MainWindow
                     else await FollowPageClickAsync(current, page, start);
                     break;
                 case EditTool.ReplaceText: await ReplaceTextAsync(current, page, start); break;
-                case EditTool.AddText: await AddTextAsync(start); break;
+                case EditTool.AddText: await AddTextAsync(current, view, start, snapText); break;
+                case EditTool.CopyFormat: await CopyTextFormatAsync(current, page, start); break;
                 case EditTool.AddImage: await PlaceImageAsync(start, end, moved); break;
                 case EditTool.Highlight when moved:
                     await ApplyEditAsync(new("HighlightAdded"), (document, index) =>
@@ -279,23 +293,11 @@ public sealed partial class MainWindow
             _status = Translate("SelectVisibleText");
             return;
         }
-        var response = await PromptAsync(Translate("ReplaceText"), Translate("SelectedRun"), target.Text,
-            hint: Translate("ReplaceHint"), submit: Translate("Replace"));
-        if (response is null || response.Text == target.Text) return;
+        var response = await TextEditorAsync(target.Text, target.Format, multiline: false);
+        if (response is null || (response.Text == target.Text && response.Format == target.Format)) return;
         await ApplyEditAsync(new("TextReplaced"), (document, index) =>
         {
-            document.ReplaceText(index, target, response.Text.Replace('\t', ' '));
-            return index;
-        });
-    }
-
-    private async Task AddTextAsync(PagePoint position)
-    {
-        var response = await PromptAsync(Translate("AddText"), Translate("PlaceText"), multiline: true, sizePicker: true, submit: Translate("AddText"));
-        if (response is null || string.IsNullOrWhiteSpace(response.Text)) return;
-        await ApplyEditAsync(new("TextAdded"), (document, index) =>
-        {
-            document.AddText(index, position, response.Text.Replace("\t", "    "), response.Size);
+            document.ReplaceText(index, target, response.Text.Replace('\t', ' '), response.Format);
             return index;
         });
     }

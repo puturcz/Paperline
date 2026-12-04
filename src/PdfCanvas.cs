@@ -14,6 +14,7 @@ public sealed class PdfCanvas : Control
     private static readonly IBrush SearchBrush = new SolidColorBrush(Color.FromArgb(166, 255, 202, 64));
     private static readonly IBrush GestureBrush = new SolidColorBrush(Color.FromArgb(61, 93, 73, 193));
     private static readonly Pen GestureOutline = new(new SolidColorBrush(Color.FromArgb(205, 87, 68, 190)), 1.4);
+    private static readonly Pen BaselinePen = new(new SolidColorBrush(Color.FromRgb(87, 68, 190)), 1, DashStyle.Dash);
     private static readonly Pen InkPen = new(new SolidColorBrush(Color.FromRgb(73, 62, 174)), 2.8,
         lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
     private WriteableBitmap? _bitmap;
@@ -23,7 +24,16 @@ public sealed class PdfCanvas : Control
     private IReadOnlyList<PageBox> _matches = [];
     private PageBox? _gesture;
     private IReadOnlyList<PagePoint>? _ink;
+    private double? _baselineGuide;
     internal int Page { get; init; }
+    internal Task<double[]>? TextBaselines { get; set; }
+
+    internal void SetBaselineGuide(double? baseline)
+    {
+        if (_baselineGuide == baseline) return;
+        _baselineGuide = baseline;
+        InvalidateVisual();
+    }
 
     internal void SetImage(PageImage? page)
     {
@@ -77,11 +87,17 @@ public sealed class PdfCanvas : Control
 
     public override void Render(DrawingContext context)
     {
+        context.DrawRectangle(Brushes.Transparent, null, new Rect(Bounds.Size));
         if (_vector is { } vector) context.Custom(new VectorPageDraw(vector, new Rect(Bounds.Size)));
         else if (_bitmap is { } bitmap) context.DrawImage(bitmap, new Rect(Bounds.Size));
         if (_detail is { } detail) context.DrawImage(detail.Bitmap, ViewRect(detail.Box));
         foreach (var match in _matches) context.DrawRectangle(SearchBrush, null, ViewRect(match));
         foreach (var selection in _selection) context.DrawRectangle(SelectedTextBrush, null, ViewRect(selection));
+        if (_baselineGuide is double line)
+        {
+            var y = line * Bounds.Height;
+            context.DrawLine(BaselinePen, new Point(0, y), new Point(Bounds.Width, y));
+        }
         if (_gesture is PageBox box) context.DrawRectangle(GestureBrush, GestureOutline, ViewRect(box));
         if (_ink is not { Count: > 1 }) return;
 

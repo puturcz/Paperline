@@ -214,6 +214,11 @@
               <TextBlock Classes="section" Text="{Binding Labels[EditContent], Source={x:Static local:Localization.Current}}" Margin="9,5,0,4" />
               <Button x:Name="ReplaceTextButton" Classes="cmd tool" Content="{Binding Labels[ReplaceText], Source={x:Static local:Localization.Current}}" />
               <Button x:Name="AddTextButton" Classes="cmd tool" Content="{Binding Labels[AddText], Source={x:Static local:Localization.Current}}" />
+              <CheckBox x:Name="SnapTextLines" Margin="10,0,0,2" IsVisible="False" IsChecked="True"
+                        Content="{Binding Labels[SnapTextLines], Source={x:Static local:Localization.Current}}"
+                        ToolTip.Tip="{Binding Labels[SnapTextTip], Source={x:Static local:Localization.Current}}" />
+              <Button x:Name="CopyFormatButton" Classes="cmd tool" Content="{Binding Labels[CopyTextFormat], Source={x:Static local:Localization.Current}}" />
+              <Button x:Name="OcrButton" Classes="cmd tool" Content="{Binding Labels[OcrTool], Source={x:Static local:Localization.Current}}" />
               <Button x:Name="AddImageButton" Classes="cmd tool" Content="{Binding Labels[AddImageEllipsis], Source={x:Static local:Localization.Current}}" />
               <TextBlock Classes="section" Text="{Binding Labels[MarkUp], Source={x:Static local:Localization.Current}}" />
               <Button x:Name="HighlightButton" Classes="cmd tool" Content="{Binding Labels[Highlight], Source={x:Static local:Localization.Current}}" />

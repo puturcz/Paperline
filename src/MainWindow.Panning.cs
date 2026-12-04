@@ -56,7 +56,11 @@ public sealed partial class MainWindow
     private void UpdatePanCursor()
     {
         DocumentScroll.Cursor = _panArmed ? _panCursor : null;
-        foreach (var page in _visiblePages.Values) page.View.Cursor = ToolCursor;
+        foreach (var page in _visiblePages.Values)
+        {
+            page.View.Cursor = ToolCursor;
+            if (_panArmed) page.View.SetBaselineGuide(null);
+        }
     }
 
     private void OnPanPressed(object? sender, PointerPressedEventArgs e)

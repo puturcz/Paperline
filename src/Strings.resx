@@ -272,4 +272,42 @@
   <data name="ZeroMatches" xml:space="preserve"><value>0 matches</value></data>
   <data name="ZoomIn" xml:space="preserve"><value>Zoom in</value></data>
   <data name="ZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="CopyTextFormat" xml:space="preserve"><value>Copy text format</value></data>
+  <data name="CopyTextFormatInstruction" xml:space="preserve"><value>Click the text whose format you want to copy.</value></data>
+  <data name="TextFormatCopied" xml:space="preserve"><value>Format copied. Click the page to add text.</value></data>
+  <data name="SnapTextLines" xml:space="preserve"><value>Snap to text lines</value></data>
+  <data name="SnapTextTip" xml:space="preserve"><value>Hold Shift to place text without snapping.</value></data>
+  <data name="FontFamily" xml:space="preserve"><value>Font family</value></data>
+  <data name="FontSans" xml:space="preserve"><value>Sans serif</value></data>
+  <data name="FontSerif" xml:space="preserve"><value>Serif</value></data>
+  <data name="FontMono" xml:space="preserve"><value>Monospace</value></data>
+  <data name="Bold" xml:space="preserve"><value>Bold</value></data>
+  <data name="Italic" xml:space="preserve"><value>Italic</value></data>
+  <data name="TextColor" xml:space="preserve"><value>Color</value></data>
+  <data name="SampledFont" xml:space="preserve"><value>PDF font {0}</value></data>
+  <data name="TextPreview" xml:space="preserve"><value>Text preview</value></data>
+  <data name="InvalidTextSize" xml:space="preserve"><value>Enter a font size from 1 to 720 pt.</value></data>
+  <data name="InvalidTextColor" xml:space="preserve"><value>Enter a color such as #202234.</value></data>
+  <data name="TextSizeSetFailed" xml:space="preserve"><value>The text size could not be changed.</value></data>
+  <data name="OcrTool" xml:space="preserve"><value>Recognize text (OCR)…</value></data>
+  <data name="OcrTitle" xml:space="preserve"><value>Recognize text (OCR)</value></data>
+  <data name="OcrHelp" xml:space="preserve"><value>Add searchable text to scanned pages. Pages with selectable text are skipped.</value></data>
+  <data name="OcrCurrentPage" xml:space="preserve"><value>Current page ({0})</value></data>
+  <data name="OcrAllPages" xml:space="preserve"><value>All pages</value></data>
+  <data name="OcrScope" xml:space="preserve"><value>Pages to recognize</value></data>
+  <data name="OcrStart" xml:space="preserve"><value>Recognize</value></data>
+  <data name="OcrWorking" xml:space="preserve"><value>Recognizing page {0} of {1}…</value></data>
+  <data name="OcrProgress" xml:space="preserve"><value>Recognition progress</value></data>
+  <data name="OcrCancelling" xml:space="preserve"><value>Cancelling recognition…</value></data>
+  <data name="OcrCancelled" xml:space="preserve"><value>Text recognition cancelled</value></data>
+  <data name="OcrNoText" xml:space="preserve"><value>No new text was recognized on the selected pages.</value></data>
+  <data name="OcrTextAdded" xml:space="preserve"><value>OCR text added ({0} pages)</value></data>
+  <data name="OcrTextAddedOne" xml:space="preserve"><value>OCR text added (1 page)</value></data>
+  <data name="OcrEditingRestricted" xml:space="preserve"><value>This PDF restricts editing. OCR cannot add a text layer.</value></data>
+  <data name="UpdatingPaperline" xml:space="preserve"><value>Paperline updates</value></data>
+  <data name="UpdateProgress" xml:space="preserve"><value>Update progress</value></data>
+  <data name="UpdateDownloadPercent" xml:space="preserve"><value>Downloading Paperline {0} ({1:P0})…</value></data>
+  <data name="InstallingUpdate" xml:space="preserve"><value>Verifying and installing Paperline {0}…</value></data>
+  <data name="UpdateCancelled" xml:space="preserve"><value>Update check cancelled.</value></data>
+  <data name="RestartingPaperline" xml:space="preserve"><value>Restarting Paperline…</value></data>
 </root>

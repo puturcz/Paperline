@@ -9,7 +9,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
-    <Version>1.3.0</Version>
+    <Version>1.4.0</Version>
     <Product>Paperline PDF</Product>
     <Authors>puturcz</Authors>
     <PaperlineUpdateRepository Condition="'$(PaperlineUpdateRepository)' == ''">puturcz/Paperline</PaperlineUpdateRepository>
@@ -27,17 +27,22 @@
     <PackageReference Include="PdfPig.Rendering.Skia" Version="0.1.16.8" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" />
     <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="8.3.1.5" />
+    <PackageReference Include="RapidOcrNet" Version="4.2.0" GeneratePathProperty="true" ExcludeAssets="build;buildTransitive" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" ExcludeAssets="all" />
     <AvaloniaResource Include="Assets/Paperline.ico" />
     <EmbeddedResource Include="Assets/NotoSans-Regular.ttf" />
+    <EmbeddedResource Include="Assets/Fonts/*.ttf" />
+    <EmbeddedResource Include="$(PkgRapidOcrNet)/models/v5/*" LogicalName="Paperline.OcrModels.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets/ThirdPartyNotices.txt" />
   </ItemGroup>
   <ItemGroup Condition="'$(PaperlineUpdateRepository)' != ''">
     <AssemblyMetadata Include="PaperlineUpdateRepository" Value="$(PaperlineUpdateRepository)" />
   </ItemGroup>
-  <Target Name="RemoveSeparateDebugSymbols" BeforeTargets="_ComputeFilesToBundle"
+  <Target Name="RemoveBuildOnlyPublishFiles" BeforeTargets="_ComputeFilesToBundle"
           Condition="'$(PublishSingleFile)' == 'true'">
     <ItemGroup>
-      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.Extension)' == '.pdb'" />
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+                             Condition="'%(ResolvedFileToPublish.Extension)' == '.pdb' Or '%(ResolvedFileToPublish.Extension)' == '.lib'" />
     </ItemGroup>
   </Target>
 </Project>

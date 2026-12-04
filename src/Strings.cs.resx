@@ -272,4 +272,42 @@
   <data name="ZeroMatches" xml:space="preserve"><value>0 výsledků</value></data>
   <data name="ZoomIn" xml:space="preserve"><value>Přiblížit</value></data>
   <data name="ZoomOut" xml:space="preserve"><value>Oddálit</value></data>
+  <data name="CopyTextFormat" xml:space="preserve"><value>Kopírovat formát textu</value></data>
+  <data name="CopyTextFormatInstruction" xml:space="preserve"><value>Klikněte na text, jehož formát chcete zkopírovat.</value></data>
+  <data name="TextFormatCopied" xml:space="preserve"><value>Formát zkopírován. Kliknutím na stránku přidáte text.</value></data>
+  <data name="SnapTextLines" xml:space="preserve"><value>Přichytit k řádkům textu</value></data>
+  <data name="SnapTextTip" xml:space="preserve"><value>Podržením klávesy Shift vložíte text bez přichycení.</value></data>
+  <data name="FontFamily" xml:space="preserve"><value>Rodina písma</value></data>
+  <data name="FontSans" xml:space="preserve"><value>Bezpatkové</value></data>
+  <data name="FontSerif" xml:space="preserve"><value>Patkové</value></data>
+  <data name="FontMono" xml:space="preserve"><value>Neproporcionální</value></data>
+  <data name="Bold" xml:space="preserve"><value>Tučné</value></data>
+  <data name="Italic" xml:space="preserve"><value>Kurzíva</value></data>
+  <data name="TextColor" xml:space="preserve"><value>Barva</value></data>
+  <data name="SampledFont" xml:space="preserve"><value>Písmo PDF {0}</value></data>
+  <data name="TextPreview" xml:space="preserve"><value>Náhled textu</value></data>
+  <data name="InvalidTextSize" xml:space="preserve"><value>Zadejte velikost písma od 1 do 720 bodů.</value></data>
+  <data name="InvalidTextColor" xml:space="preserve"><value>Zadejte barvu, například #202234.</value></data>
+  <data name="TextSizeSetFailed" xml:space="preserve"><value>Velikost textu se nepodařilo změnit.</value></data>
+  <data name="OcrTool" xml:space="preserve"><value>Rozpoznat text (OCR)…</value></data>
+  <data name="OcrTitle" xml:space="preserve"><value>Rozpoznat text (OCR)</value></data>
+  <data name="OcrHelp" xml:space="preserve"><value>Přidejte vyhledávatelný text do naskenovaných stránek. Stránky s textem, který lze vybrat, se přeskočí.</value></data>
+  <data name="OcrCurrentPage" xml:space="preserve"><value>Aktuální stránka ({0})</value></data>
+  <data name="OcrAllPages" xml:space="preserve"><value>Všechny stránky</value></data>
+  <data name="OcrScope" xml:space="preserve"><value>Stránky k rozpoznání</value></data>
+  <data name="OcrStart" xml:space="preserve"><value>Rozpoznat</value></data>
+  <data name="OcrWorking" xml:space="preserve"><value>Rozpoznávání stránky {0} z {1}…</value></data>
+  <data name="OcrProgress" xml:space="preserve"><value>Průběh rozpoznávání</value></data>
+  <data name="OcrCancelling" xml:space="preserve"><value>Rušení rozpoznávání…</value></data>
+  <data name="OcrCancelled" xml:space="preserve"><value>Rozpoznávání textu zrušeno</value></data>
+  <data name="OcrNoText" xml:space="preserve"><value>Na vybraných stránkách nebyl rozpoznán žádný nový text.</value></data>
+  <data name="OcrTextAdded" xml:space="preserve"><value>Text z OCR byl přidán ({0} str.)</value></data>
+  <data name="OcrTextAddedOne" xml:space="preserve"><value>Text z OCR byl přidán (1 str.)</value></data>
+  <data name="OcrEditingRestricted" xml:space="preserve"><value>Úpravy tohoto PDF jsou omezené. OCR nemůže přidat textovou vrstvu.</value></data>
+  <data name="UpdatingPaperline" xml:space="preserve"><value>Aktualizace aplikace Paperline</value></data>
+  <data name="UpdateProgress" xml:space="preserve"><value>Průběh aktualizace</value></data>
+  <data name="UpdateDownloadPercent" xml:space="preserve"><value>Stahování aplikace Paperline {0} ({1:P0})…</value></data>
+  <data name="InstallingUpdate" xml:space="preserve"><value>Ověřování a instalace aplikace Paperline {0}…</value></data>
+  <data name="UpdateCancelled" xml:space="preserve"><value>Kontrola aktualizací byla zrušena.</value></data>
+  <data name="RestartingPaperline" xml:space="preserve"><value>Restartování aplikace Paperline…</value></data>
 </root>

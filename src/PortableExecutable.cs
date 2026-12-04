@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
@@ -7,7 +9,9 @@ namespace Paperline;
 
 internal sealed record PortableExecutable(string Path, long Size, DateTime WrittenAt)
 {
+    private const string RestartArgument = "--paperline-update-parent";
     private string BackupPrefix => $".{System.IO.Path.GetFileName(Path)}.paperline-backup-";
+    private string DownloadPrefix => $".{System.IO.Path.GetFileName(Path)}.paperline-download-";
     private string MutexName
     {
         get
@@ -40,7 +44,36 @@ internal sealed record PortableExecutable(string Path, long Size, DateTime Writt
     }
 
     internal string CreateDownloadPath() =>
-        System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Path)!, $".paperline-download-{Guid.NewGuid():N}.tmp");
+        System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Path)!, $"{DownloadPrefix}{Guid.NewGuid():N}.tmp");
+
+    internal ProcessStartInfo PrepareRestart()
+    {
+        using var current = Process.GetCurrentProcess();
+        var start = new ProcessStartInfo(Path) { UseShellExecute = false };
+        start.ArgumentList.Add(RestartArgument);
+        start.ArgumentList.Add(current.Id.ToString(CultureInfo.InvariantCulture));
+        start.ArgumentList.Add(current.StartTime.ToUniversalTime().Ticks.ToString(CultureInfo.InvariantCulture));
+        return start;
+    }
+
+    internal static string[] WaitForPreviousProcess(string[] args)
+    {
+        if (args.Length < 3 || args[0] != RestartArgument
+            || !int.TryParse(args[1], NumberStyles.None, CultureInfo.InvariantCulture, out var processId)
+            || !long.TryParse(args[2], NumberStyles.None, CultureInfo.InvariantCulture, out var startedAt)) return args;
+
+        if (processId > 0 && processId != Environment.ProcessId)
+        {
+            try
+            {
+                using var previous = Process.GetProcessById(processId);
+                if (previous.StartTime.ToUniversalTime().Ticks == startedAt) previous.WaitForExit(10000);
+            }
+            catch (Exception exception) when (exception is ArgumentException or InvalidOperationException
+                or System.ComponentModel.Win32Exception) { }
+        }
+        return args[3..];
+    }
 
     internal void Install(string downloaded, CancellationToken cancellation)
     {
@@ -96,7 +129,7 @@ internal sealed record PortableExecutable(string Path, long Size, DateTime Writt
         TryDelete(backup);
     }
 
-    internal void CleanBackups()
+    internal bool CleanBackups()
     {
         using var mutex = new Mutex(false, MutexName);
         var ownsMutex = false;
@@ -104,21 +137,36 @@ internal sealed record PortableExecutable(string Path, long Size, DateTime Writt
         {
             try { ownsMutex = mutex.WaitOne(0); }
             catch (AbandonedMutexException) { ownsMutex = true; }
-            if (!ownsMutex || !IsCurrent()) return;
+            if (!ownsMutex || !IsCurrent()) return false;
 
             var directory = System.IO.Path.GetDirectoryName(Path)!;
-            foreach (var file in Directory.EnumerateFiles(directory, BackupPrefix + "*.tmp"))
-            {
-                var name = System.IO.Path.GetFileNameWithoutExtension(file);
-                if (name.StartsWith(BackupPrefix, StringComparison.Ordinal)
-                    && Guid.TryParseExact(name[BackupPrefix.Length..], "N", out _)) TryDelete(file);
-            }
+            var allRemoved = CleanFiles(directory, BackupPrefix, DateTime.MaxValue);
+            var stale = DateTime.UtcNow.AddDays(-1);
+            CleanFiles(directory, DownloadPrefix, stale);
+            CleanFiles(directory, ".paperline-download-", stale);
+            return allRemoved;
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { return false; }
         finally
         {
             if (ownsMutex) mutex.ReleaseMutex();
         }
+    }
+
+    private static bool CleanFiles(string directory, string prefix, DateTime olderThan)
+    {
+        var allRemoved = true;
+        foreach (var file in Directory.EnumerateFiles(directory, prefix + "*.tmp"))
+        {
+            var name = System.IO.Path.GetFileNameWithoutExtension(file);
+            if (name.StartsWith(prefix, StringComparison.Ordinal)
+                && Guid.TryParseExact(name[prefix.Length..], "N", out _) && File.GetLastWriteTimeUtc(file) < olderThan)
+            {
+                TryDelete(file);
+                allRemoved &= !File.Exists(file);
+            }
+        }
+        return allRemoved;
     }
 
     internal static string? ReleaseAsset =>

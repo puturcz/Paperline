@@ -73,6 +73,8 @@ internal static unsafe class PdfNative
     [DllImport(Library)] internal static extern int FPDFText_GetText(nint textPage, int start, int count, char* buffer);
     [DllImport(Library)] internal static extern int FPDFText_GetCharIndexAtPos(nint textPage, double x, double y, double xTolerance, double yTolerance);
     [DllImport(Library)] internal static extern nint FPDFText_GetTextObject(nint textPage, int index);
+    [DllImport(Library)] internal static extern int FPDFText_GetCharOrigin(nint textPage, int index, out double x, out double y);
+    [DllImport(Library)] internal static extern int FPDFText_GetMatrix(nint textPage, int index, out Matrix matrix);
     [DllImport(Library)] internal static extern int FPDFText_CountRects(nint textPage, int start, int count);
     [DllImport(Library)] internal static extern int FPDFText_GetRect(nint textPage, int index, out double left, out double top, out double right, out double bottom);
     [DllImport(Library)] internal static extern nint FPDFText_FindStart(nint textPage, char* query, uint flags, int start);
@@ -90,17 +92,24 @@ internal static unsafe class PdfNative
     [DllImport(Library)] internal static extern void FPDFPageObj_Destroy(nint obj);
     [DllImport(Library)] internal static extern int FPDFPage_GenerateContent(nint page);
     [DllImport(Library)] internal static extern int FPDFPageObj_GetMatrix(nint obj, out Matrix matrix);
+    [DllImport(Library)] internal static extern int FPDFPageObj_GetBounds(nint obj, out float left, out float bottom, out float right, out float top);
     [DllImport(Library)] internal static extern int FPDFPageObj_SetMatrix(nint obj, in Matrix matrix);
     [DllImport(Library)] internal static extern int FPDFPageObj_GetFillColor(nint obj, out uint red, out uint green, out uint blue, out uint alpha);
     [DllImport(Library)] internal static extern int FPDFPageObj_SetFillColor(nint obj, uint red, uint green, uint blue, uint alpha);
     [DllImport(Library)] internal static extern nint FPDFText_LoadFont(nint document, byte* data, uint length, int fontType, int cid);
     [DllImport(Library)] internal static extern nint FPDFText_LoadStandardFont(nint document, [MarshalAs(UnmanagedType.LPUTF8Str)] string name);
     [DllImport(Library)] internal static extern void FPDFFont_Close(nint font);
+    [DllImport(Library)] internal static extern nuint FPDFFont_GetBaseFontName(nint font, byte* buffer, nuint length);
+    [DllImport(Library)] internal static extern int FPDFFont_GetFlags(nint font);
+    [DllImport(Library)] internal static extern int FPDFFont_GetWeight(nint font);
     [DllImport(Library)] internal static extern nint FPDFPageObj_CreateTextObj(nint document, nint font, float size);
     [DllImport(Library)] internal static extern int FPDFText_SetText(nint obj, char* text);
     [DllImport(Library)] internal static extern int FPDFTextObj_GetFontSize(nint obj, out float size);
+    [DllImport(Library)] internal static extern int FPDFTextObj_SetFontSize(nint obj, float size);
+    [DllImport(Library)] internal static extern nint FPDFTextObj_GetFont(nint obj);
     [DllImport(Library)] internal static extern uint FPDFTextObj_GetText(nint obj, nint textPage, char* buffer, uint length);
     [DllImport(Library)] internal static extern int FPDFTextObj_GetTextRenderMode(nint obj);
+    [DllImport(Library)] internal static extern int FPDFTextObj_SetTextRenderMode(nint obj, int mode);
     [DllImport(Library)] internal static extern nint FPDFPageObj_NewImageObj(nint document);
     [DllImport(Library)] internal static extern int FPDFImageObj_SetBitmap(nint pages, int pageCount, nint obj, nint bitmap);
 

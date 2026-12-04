@@ -107,6 +107,7 @@ public sealed partial class MainWindow : Window
         {
             _busy = false;
             UpdateCommands();
+            ScheduleUpdateRestart();
         }
     }
 

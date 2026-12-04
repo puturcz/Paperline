@@ -28,7 +28,7 @@ internal record struct PageBox(double Left, double Top, double Right, double Bot
 
 internal sealed record PageImage(byte[] Pixels, int PixelWidth, int PixelHeight);
 internal sealed record TextSelection(string Text, PageBox[] Boxes);
-internal sealed record TextTarget(int ObjectIndex, string Text);
+internal sealed record TextTarget(int ObjectIndex, string Text, PdfTextFormat Format);
 internal sealed record SearchHit(int Page, PageBox[] Boxes);
 internal sealed record OutlineEntry(string Title, int Page, int Depth);
 internal sealed record PageLink(int Page, Uri? Uri);
@@ -125,6 +125,26 @@ internal sealed unsafe partial class PdfDocument : IDisposable
         }
     }
 
+    internal sealed class ReadSession : IDisposable
+    {
+        private readonly PdfDocument _document;
+
+        internal ReadSession(PdfFile file)
+        {
+            lock (NativeLock) _document = new PdfDocument(file.Bytes, file.Password);
+        }
+
+        internal T Read<T>(Func<PdfDocument, T> operation)
+        {
+            lock (NativeLock) return operation(_document);
+        }
+
+        public void Dispose()
+        {
+            lock (NativeLock) _document.Dispose();
+        }
+    }
+
     internal static (PdfFile File, int Page) Edit(PdfFile original, Func<PdfDocument, int> edit)
     {
         return Read(original, document =>
@@ -166,24 +186,24 @@ internal sealed unsafe partial class PdfDocument : IDisposable
         });
     }
 
-    internal PageImage Render(int index, double scale, double maxWidth, double maxHeight, double density)
-    {
-        return WithPage(index, page =>
-        {
-            double width = FPDF_GetPageWidthF(page);
-            double height = FPDF_GetPageHeightF(page);
-            if (width <= 0 || height <= 0 || !double.IsFinite(width + height))
-                throw new PdfException(Translate("InvalidPageSize"));
+    internal PageImage Render(int index, double scale, double maxWidth, double maxHeight, double density) =>
+        WithPage(index, page => RenderPageImage(page, scale, maxWidth, maxHeight, density));
 
-            var layout = scale > 0 ? scale : Math.Min(maxWidth / width, maxHeight / height);
-            layout = Math.Min(layout, MaxDisplaySize / Math.Max(width, height));
-            var raster = Math.Min(layout * density, 5200 / Math.Max(width, height));
-            raster = Math.Min(raster, Math.Sqrt(15_000_000 / (width * height)));
-            var pixelWidth = Math.Max(1, (int)Math.Round(width * raster));
-            var pixelHeight = Math.Max(1, (int)Math.Round(height * raster));
-            return RenderBitmap(page, new Avalonia.PixelSize(pixelWidth, pixelHeight),
-                new Avalonia.PixelRect(0, 0, pixelWidth, pixelHeight));
-        });
+    private PageImage RenderPageImage(nint page, double scale, double maxWidth, double maxHeight, double density)
+    {
+        double width = FPDF_GetPageWidthF(page);
+        double height = FPDF_GetPageHeightF(page);
+        if (width <= 0 || height <= 0 || !double.IsFinite(width + height))
+            throw new PdfException(Translate("InvalidPageSize"));
+
+        var layout = scale > 0 ? scale : Math.Min(maxWidth / width, maxHeight / height);
+        layout = Math.Min(layout, MaxDisplaySize / Math.Max(width, height));
+        var raster = Math.Min(layout * density, 5200 / Math.Max(width, height));
+        raster = Math.Min(raster, Math.Sqrt(15_000_000 / (width * height)));
+        var pixelWidth = Math.Max(1, (int)Math.Round(width * raster));
+        var pixelHeight = Math.Max(1, (int)Math.Round(height * raster));
+        return RenderBitmap(page, new Avalonia.PixelSize(pixelWidth, pixelHeight),
+            new Avalonia.PixelRect(0, 0, pixelWidth, pixelHeight));
     }
 
     internal PageImage RenderRegion(int index, Avalonia.PixelSize pageSize, Avalonia.PixelRect area) =>

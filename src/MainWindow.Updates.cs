@@ -5,6 +5,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 using static Paperline.Localization;
 
 namespace Paperline;
@@ -12,10 +13,14 @@ namespace Paperline;
 public sealed partial class MainWindow
 {
     private readonly CancellationTokenSource _updateLifetime = new();
+    private readonly GitHubUpdater _updater = GitHubUpdater.Shared;
+    private readonly PortableExecutable? _updateExecutable = GitHubUpdater.RunningExecutable;
     private UpdatePreferences _updatePreferences = UpdatePreferences.Load();
     private CancellationTokenSource? _activeUpdate;
     private Task? _updateTask;
     private bool _restartForUpdate;
+    private bool _automaticRestartPending;
+    private Window? _aboutDialog;
     private UiMessage? _updateStatus;
     private event Action? UpdateStatusChanged;
 
@@ -24,12 +29,26 @@ public sealed partial class MainWindow
         var cancellation = _updateLifetime.Token;
         try
         {
-            if (GitHubUpdater.RunningExecutable is { } executable)
-                await Task.Run(executable.CleanBackups, cancellation);
+            if (_updateExecutable is { } executable)
+                _ = CleanUpdateFilesAsync(executable, cancellation);
             await CheckForUpdatesAsync();
             using var timer = new PeriodicTimer(TimeSpan.FromHours(6));
             while (await timer.WaitForNextTickAsync(cancellation))
                 await CheckForUpdatesAsync();
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+    }
+
+    private static async Task CleanUpdateFilesAsync(PortableExecutable executable, CancellationToken cancellation)
+    {
+        try
+        {
+            // An older Windows process may still hold the backup open during startup.
+            for (var attempt = 0; attempt < 20; attempt++)
+            {
+                if (await Task.Run(executable.CleanBackups, cancellation)) return;
+                await Task.Delay(TimeSpan.FromSeconds(1), cancellation);
+            }
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
     }
@@ -48,11 +67,24 @@ public sealed partial class MainWindow
         using var check = CancellationTokenSource.CreateLinkedTokenSource(_updateLifetime.Token);
         _activeUpdate = check;
         var token = check.Token;
+        var status = DialogText(Translate("CheckingUpdates"));
+        var progress = new ProgressBar { Height = 8, Minimum = 0, Maximum = 100, IsIndeterminate = true };
+        AutomationProperties.SetName(progress, Translate("UpdateProgress"));
+        var cancel = DialogButton(Translate("Cancel"));
+        var window = Dialog(Translate("UpdatingPaperline"), new StackPanel
+        {
+            Spacing = 12,
+            Children = { status, progress }
+        }, cancel);
+        cancel.IsCancel = true;
+        cancel.Click += (_, _) => window.Close();
+        var finished = false;
+        window.Closing += (_, _) => { if (!finished) check.Cancel(); };
         try
         {
+            window.Show(_aboutDialog is { IsVisible: true } about ? about : this);
             SetUpdateStatus(new("CheckingUpdates"));
-            var updater = GitHubUpdater.Shared;
-            var release = await updater.FindUpdateAsync(repository, token);
+            var release = await _updater.FindUpdateAsync(repository, token);
             token.ThrowIfCancellationRequested();
             if (release is null)
             {
@@ -61,7 +93,7 @@ public sealed partial class MainWindow
             }
 
             var version = GitHubUpdater.FormatVersion(release.Version);
-            if (GitHubUpdater.RunningExecutable is not { } executable)
+            if (_updateExecutable is not { } executable)
             {
                 SetUpdateStatus(new("UpdateAvailable", version));
                 return;
@@ -73,11 +105,23 @@ public sealed partial class MainWindow
             }
 
             SetUpdateStatus(new("DownloadingUpdate", version));
-            await Task.Run(() => updater.InstallAsync(executable, release, token), token);
+            status.Text = Translate("DownloadingUpdate", version);
+            progress.IsIndeterminate = false;
+            var report = new Progress<double>(value =>
+            {
+                if (finished || token.IsCancellationRequested) return;
+                progress.Value = value;
+                status.Text = value < 100 ? Translate("UpdateDownloadPercent", version, value / 100)
+                    : Translate("InstallingUpdate", version);
+            });
+            await _updater.InstallAsync(executable, release, token, report);
             if (!_updateLifetime.IsCancellationRequested)
                 MarkUpdateInstalled(new("UpdateInstalled", version));
         }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            if (!_updateLifetime.IsCancellationRequested) SetUpdateStatus(new("UpdateCancelled"));
+        }
         catch (OperationCanceledException) { SetUpdateStatus(new("UpdateTimeout")); }
         catch (Exception exception)
         {
@@ -85,15 +129,31 @@ public sealed partial class MainWindow
         }
         finally
         {
+            finished = true;
+            if (window.IsVisible) window.Close();
             _activeUpdate = null;
+            if (_automaticRestartPending && _aboutDialog is { IsVisible: true } about) about.Close(false);
+            ScheduleUpdateRestart();
         }
     }
 
     private void MarkUpdateInstalled(UiMessage message)
     {
         _restartForUpdate = true;
+        _automaticRestartPending = true;
         UpdateAboutMenu();
         SetUpdateStatus(message);
+    }
+
+    private void ScheduleUpdateRestart()
+    {
+        if (!_automaticRestartPending || _busy || _updateLifetime.IsCancellationRequested) return;
+        Dispatcher.UIThread.Post(async () =>
+        {
+            if (!_automaticRestartPending || _busy || _updateLifetime.IsCancellationRequested) return;
+            _automaticRestartPending = false;
+            await CommandAsync(RestartForUpdateAsync);
+        });
     }
 
     private void UpdateAboutMenu() => AboutMenu.Header = Translate(_restartForUpdate ? "AboutUpdateReady" : "About");
@@ -210,18 +270,24 @@ public sealed partial class MainWindow
 
         UpdateStatusChanged += Refresh;
         Refresh();
+        _aboutDialog = dialog;
         try
         {
             if (await dialog.ShowDialog<bool>(this)) await RestartForUpdateAsync();
         }
-        finally { UpdateStatusChanged -= Refresh; }
+        finally
+        {
+            _aboutDialog = null;
+            UpdateStatusChanged -= Refresh;
+        }
     }
 
     private async Task RestartForUpdateAsync()
     {
-        if (!_restartForUpdate || GitHubUpdater.RunningExecutable is not { } executable || !await MayCloseAllTabsAsync()) return;
+        if (!_restartForUpdate || _updateExecutable is not { } executable || !await MayCloseAllTabsAsync()) return;
 
-        var start = new ProcessStartInfo(executable.Path) { UseShellExecute = false };
+        SetUpdateStatus(new("RestartingPaperline"));
+        var start = executable.PrepareRestart();
         foreach (var tab in _tabs)
         {
             if (tab.Target?.LocalPath is { } documentPath && File.Exists(documentPath))
