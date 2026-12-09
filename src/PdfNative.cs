@@ -60,6 +60,7 @@ internal static unsafe class PdfNative
     [DllImport(Library)] internal static extern void FPDFBitmap_Destroy(nint bitmap);
     [DllImport(Library)] internal static extern void FPDFBitmap_FillRect(nint bitmap, int left, int top, int width, int height, uint color);
     [DllImport(Library)] internal static extern void FPDF_RenderPageBitmap(nint bitmap, nint page, int left, int top, int width, int height, int rotation, int flags);
+    [DllImport(Library)] internal static extern int FPDF_RenderPage(nint device, nint page, int left, int top, int width, int height, int rotation, int flags);
     [DllImport(Library)] internal static extern int FPDF_GetFormType(nint document);
     [DllImport(Library)] internal static extern nint FPDFDOC_InitFormFillEnvironment(nint document, FormInfo* callbacks);
     [DllImport(Library)] internal static extern void FPDFDOC_ExitFormFillEnvironment(nint form);

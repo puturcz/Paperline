@@ -228,7 +228,7 @@
   <data name="SelectVisibleText" xml:space="preserve"><value>Choose visible, selectable text on this page.</value></data>
   <data name="SettingsFolderUnavailable" xml:space="preserve"><value>The user’s app settings folder is unavailable.</value></data>
   <data name="Shortcuts" xml:space="preserve"><value>Keyboard shortcuts</value></data>
-  <data name="ShortcutsHelp" xml:space="preserve"><value>Ctrl+O   Open PDF&#10;Ctrl+N   New blank PDF&#10;Ctrl+S   Save PDF&#10;Ctrl+Shift+S   Save PDF as&#10;Ctrl+H   Change history&#10;Ctrl+F   Find text&#10;Ctrl+C   Copy selected text&#10;Ctrl+Z / Ctrl+Y   Undo / redo&#10;Ctrl+Tab / Ctrl+Shift+Tab   Switch tabs&#10;Ctrl+W   Close tab&#10;Page Up / Page Down   Scroll a screen&#10;Ctrl+mouse wheel   Zoom at the pointer&#10;Space+drag   Pan&#10;Ctrl+Plus / Minus   Zoom&#10;Ctrl+0   Actual size&#10;Esc   Exit tool or close search</value></data>
+  <data name="ShortcutsHelp" xml:space="preserve"><value>Ctrl+O   Open PDF&#10;Ctrl+N   New blank PDF&#10;Ctrl+S   Save PDF&#10;Ctrl+Shift+S   Save PDF as&#10;Ctrl+P   Print preview&#10;Ctrl+H   Change history&#10;Ctrl+F   Find text&#10;Ctrl+C   Copy selected text&#10;Ctrl+Z / Ctrl+Y   Undo / redo&#10;Ctrl+Tab / Ctrl+Shift+Tab   Switch tabs&#10;Ctrl+W   Close tab&#10;Page Up / Page Down   Scroll a screen&#10;Ctrl+mouse wheel   Zoom at the pointer&#10;Space+drag   Pan&#10;Ctrl+Plus / Minus   Zoom&#10;Ctrl+0   Actual size&#10;Esc   Exit tool or close search</value></data>
   <data name="StrokeAddFailed" xml:space="preserve"><value>The pen stroke could not be added.</value></data>
   <data name="StrokeStyleFailed" xml:space="preserve"><value>The pen stroke could not be styled.</value></data>
   <data name="SystemDefault" xml:space="preserve"><value>System (default)</value></data>
@@ -310,4 +310,22 @@
   <data name="InstallingUpdate" xml:space="preserve"><value>Verifying and installing Paperline {0}…</value></data>
   <data name="UpdateCancelled" xml:space="preserve"><value>Update check cancelled.</value></data>
   <data name="RestartingPaperline" xml:space="preserve"><value>Restarting Paperline…</value></data>
+  <data name="Print" xml:space="preserve"><value>Print</value></data>
+  <data name="PrintEllipsis" xml:space="preserve"><value>Print…</value></data>
+  <data name="PrintPreview" xml:space="preserve"><value>Print preview</value></data>
+  <data name="PrintTip" xml:space="preserve"><value>Print preview (Ctrl+P)</value></data>
+  <data name="PrintPageOf" xml:space="preserve"><value>Page {0:N0} of {1:N0}</value></data>
+  <data name="PrintRendering" xml:space="preserve"><value>Preparing page preview…</value></data>
+  <data name="PrintPreparing" xml:space="preserve"><value>Preparing to print…</value></data>
+  <data name="PrintSent" xml:space="preserve"><value>Sent to the printer</value></data>
+  <data name="PrintRestricted" xml:space="preserve"><value>This PDF has printing disabled.</value></data>
+  <data name="PrintUnavailable" xml:space="preserve"><value>Printing is unavailable on this system.</value></data>
+  <data name="PrintPrinterListFailed" xml:space="preserve"><value>Windows could not list the printers. Check the system printer settings.</value></data>
+  <data name="PrintJobFailed" xml:space="preserve"><value>The print job could not be sent.</value></data>
+  <data name="PrintPrinter" xml:space="preserve"><value>Printer</value></data>
+  <data name="PrintCopies" xml:space="preserve"><value>Copies</value></data>
+  <data name="PrintAllPages" xml:space="preserve"><value>All pages</value></data>
+  <data name="PrintNoPrinters" xml:space="preserve"><value>No printers are configured. Add a printer in your system settings.</value></data>
+  <data name="PrintCupsMissing" xml:space="preserve"><value>Printing needs the CUPS client tools lp and lpstat.</value></data>
+  <data name="PrintTimeout" xml:space="preserve"><value>The printing system took too long to respond. Check the print queue before retrying.</value></data>
 </root>

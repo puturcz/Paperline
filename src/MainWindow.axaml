@@ -35,6 +35,11 @@
                 <TextBlock Text="{Binding Labels[SaveAs], Source={x:Static local:Localization.Current}}" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
+            <Button x:Name="PrintButton" Classes="cmd icon"
+                    ToolTip.Tip="{Binding Labels[PrintTip], Source={x:Static local:Localization.Current}}"
+                    AutomationProperties.Name="{Binding Labels[PrintPreview], Source={x:Static local:Localization.Current}}">
+              <PathIcon Data="{StaticResource PrintIcon}" />
+            </Button>
             <Border Width="1" Height="23" Margin="4,0" Background="{DynamicResource Line}" />
             <Button x:Name="UndoButton" Classes="cmd icon" ToolTip.Tip="{Binding Labels[UndoTip], Source={x:Static local:Localization.Current}}" AutomationProperties.Name="{Binding Labels[Undo], Source={x:Static local:Localization.Current}}">
               <PathIcon Data="{StaticResource UndoIcon}" />

@@ -32,6 +32,7 @@ public sealed partial class MainWindow : Window
         EmptyOpenButton.Click += async (_, _) => await CommandAsync(OpenPdfAsync);
         SaveButton.Click += async (_, _) => await CommandAsync(async () => { await SavePdfAsync(); });
         SaveAsButton.Click += async (_, _) => await CommandAsync(async () => { await SavePdfAsync(chooseLocation: true); });
+        PrintButton.Click += async (_, _) => await CommandAsync(ShowPrintPreviewAsync);
         EmptyNewButton.Click += async (_, _) => await CommandAsync(NewPdfAsync);
         NewMenu.Click += async (_, _) => await CommandAsync(NewPdfAsync);
         CombineMenu.Click += async (_, _) => await CommandAsync(CombineAsync);
@@ -142,6 +143,7 @@ public sealed partial class MainWindow : Window
         OpenButton.IsEnabled = EmptyOpenButton.IsEnabled = EmptyNewButton.IsEnabled = !_busy;
         NewMenu.IsEnabled = CombineMenu.IsEnabled = !_busy;
         SaveButton.IsEnabled = SaveAsButton.IsEnabled = CloseMenu.IsEnabled = available;
+        PrintButton.IsEnabled = available;
         PagesButton.IsEnabled = ToolsButton.IsEnabled = HistoryButton.IsEnabled = available;
         SearchButton.IsEnabled = available;
         UndoButton.IsEnabled = available && tab!.HistoryIndex > 0;
@@ -230,6 +232,7 @@ public sealed partial class MainWindow : Window
                 case Key.O: e.Handled = true; await CommandAsync(OpenPdfAsync); return;
                 case Key.N: e.Handled = true; await CommandAsync(NewPdfAsync); return;
                 case Key.S: e.Handled = true; await CommandAsync(async () => { await SavePdfAsync(chooseLocation: shift); }); return;
+                case Key.P: e.Handled = true; await CommandAsync(ShowPrintPreviewAsync); return;
                 case Key.F: e.Handled = true; ShowSearch(); return;
                 case Key.H: e.Handled = true; await CommandAsync(ShowHistoryAsync); return;
                 case Key.W: e.Handled = true; await CommandAsync(CloseActiveTabAsync); return;

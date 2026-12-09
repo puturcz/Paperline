@@ -1,0 +1,45 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Paperline" x:Class="Paperline.PrintPreviewWindow"
+        Title="{Binding Labels[PrintPreview], Source={x:Static local:Localization.Current}}"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" MinWidth="380" MinHeight="360">
+  <Grid RowDefinitions="Auto,*,Auto">
+    <TextBlock x:Name="DocumentName" Margin="16,12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+    <Border Grid.Row="1" Background="{DynamicResource Workspace}"
+            BorderBrush="{DynamicResource Line}" BorderThickness="0,1">
+      <Panel>
+        <Image x:Name="PreviewImage" Margin="18" Stretch="Uniform" />
+        <TextBlock x:Name="PreviewMessage" Classes="muted" Margin="20" MaxWidth="440" TextWrapping="Wrap"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" />
+      </Panel>
+    </Border>
+    <Grid Grid.Row="2" Margin="16,12" RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="8" ColumnSpacing="10">
+      <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+        <Button x:Name="Previous" Classes="cmd icon" IsEnabled="False"
+                ToolTip.Tip="{Binding Labels[PreviousPage], Source={x:Static local:Localization.Current}}"
+                AutomationProperties.Name="{Binding Labels[PreviousPage], Source={x:Static local:Localization.Current}}">
+          <PathIcon Data="{StaticResource LeftIcon}" />
+        </Button>
+        <TextBlock x:Name="PageLabel" VerticalAlignment="Center" />
+        <Button x:Name="Next" Classes="cmd icon" IsEnabled="False"
+                ToolTip.Tip="{Binding Labels[NextPage], Source={x:Static local:Localization.Current}}"
+                AutomationProperties.Name="{Binding Labels[NextPage], Source={x:Static local:Localization.Current}}">
+          <PathIcon Data="{StaticResource RightIcon}" />
+        </Button>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7">
+        <Button x:Name="CancelPreview" Classes="cmd" IsCancel="True"
+                Content="{Binding Labels[Cancel], Source={x:Static local:Localization.Current}}" />
+        <Button x:Name="ChoosePrinter" Classes="primary" IsEnabled="False"
+                AutomationProperties.Name="{Binding Labels[PrintEllipsis], Source={x:Static local:Localization.Current}}">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <PathIcon Data="{StaticResource PrintIcon}" />
+            <TextBlock VerticalAlignment="Center" Text="{Binding Labels[PrintEllipsis], Source={x:Static local:Localization.Current}}" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+      <TextBlock x:Name="PrintMessage" Grid.Row="1" Grid.ColumnSpan="2" Classes="muted" TextWrapping="Wrap" IsVisible="False"
+                 AutomationProperties.LiveSetting="Polite" />
+    </Grid>
+  </Grid>
+</Window>

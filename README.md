@@ -25,6 +25,7 @@ Drag PDFs into the window, select them with Ctrl+O, or pass their paths as argum
 - **Mark up.** Highlight text or an area, draw with the pen, and add or remove notes and markup.
 - **Organize.** Create blank PDFs, insert or delete pages, rotate and reorder pages, and append or extract selected pages. Use **Combine PDFs** in the top-right menu to merge files into a new document.
 - **Export and save.** Export the current page as PNG or the document’s selectable text as TXT. **Save** (Ctrl+S) writes to the current file, and **Save as** (Ctrl+Shift+S) lets you choose a new location. Saving a new PDF asks for a filename.
+- **Print.** Select the printer icon or press Ctrl+P to preview the current PDF, including unsaved edits. Browse the pages, then choose **Print…** to select a printer, page range, and copies. Linux printing uses the system CUPS client tools `lp` and `lpstat`.
 - **Restore changes.** Open **Change history** (Ctrl+H), select an earlier action, and choose **Restore version**. Undo and Redo move between retained versions. Redo remains available after restoring a version until you make a new edit.
 
 Paperline follows the system theme at startup and updates when it changes. The top-right menu offers **System**, **Light**, and **Dark** under **Theme**, along with shortcuts and third-party notices.

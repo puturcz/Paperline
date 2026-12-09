@@ -228,7 +228,7 @@
   <data name="SelectVisibleText" xml:space="preserve"><value>Vyberte viditelný text na této stránce.</value></data>
   <data name="SettingsFolderUnavailable" xml:space="preserve"><value>Složka uživatelských nastavení aplikace není dostupná.</value></data>
   <data name="Shortcuts" xml:space="preserve"><value>Klávesové zkratky</value></data>
-  <data name="ShortcutsHelp" xml:space="preserve"><value>Ctrl+O   Otevřít PDF&#10;Ctrl+N   Nové prázdné PDF&#10;Ctrl+S   Uložit PDF&#10;Ctrl+Shift+S   Uložit PDF jako&#10;Ctrl+H   Historie změn&#10;Ctrl+F   Najít text&#10;Ctrl+C   Zkopírovat vybraný text&#10;Ctrl+Z / Ctrl+Y   Zpět / znovu&#10;Ctrl+Tab / Ctrl+Shift+Tab   Přepnout kartu&#10;Ctrl+W   Zavřít kartu&#10;Page Up / Page Down   Posun o obrazovku&#10;Ctrl+kolečko myši   Přiblížit nebo oddálit u kurzoru&#10;Mezerník+tažení myší   Posunout stránku&#10;Ctrl+plus / mínus   Změnit přiblížení&#10;Ctrl+0   Skutečná velikost&#10;Esc   Ukončit nástroj nebo zavřít vyhledávání</value></data>
+  <data name="ShortcutsHelp" xml:space="preserve"><value>Ctrl+O   Otevřít PDF&#10;Ctrl+N   Nové prázdné PDF&#10;Ctrl+S   Uložit PDF&#10;Ctrl+Shift+S   Uložit PDF jako&#10;Ctrl+P   Náhled tisku&#10;Ctrl+H   Historie změn&#10;Ctrl+F   Najít text&#10;Ctrl+C   Zkopírovat vybraný text&#10;Ctrl+Z / Ctrl+Y   Zpět / znovu&#10;Ctrl+Tab / Ctrl+Shift+Tab   Přepnout kartu&#10;Ctrl+W   Zavřít kartu&#10;Page Up / Page Down   Posun o obrazovku&#10;Ctrl+kolečko myši   Přiblížit nebo oddálit u kurzoru&#10;Mezerník+tažení myší   Posunout stránku&#10;Ctrl+plus / mínus   Změnit přiblížení&#10;Ctrl+0   Skutečná velikost&#10;Esc   Ukončit nástroj nebo zavřít vyhledávání</value></data>
   <data name="StrokeAddFailed" xml:space="preserve"><value>Tah pera se nepodařilo přidat.</value></data>
   <data name="StrokeStyleFailed" xml:space="preserve"><value>Vzhled tahu pera se nepodařilo nastavit.</value></data>
   <data name="SystemDefault" xml:space="preserve"><value>Podle systému (výchozí)</value></data>
@@ -310,4 +310,22 @@
   <data name="InstallingUpdate" xml:space="preserve"><value>Ověřování a instalace aplikace Paperline {0}…</value></data>
   <data name="UpdateCancelled" xml:space="preserve"><value>Kontrola aktualizací byla zrušena.</value></data>
   <data name="RestartingPaperline" xml:space="preserve"><value>Restartování aplikace Paperline…</value></data>
+  <data name="Print" xml:space="preserve"><value>Tisk</value></data>
+  <data name="PrintEllipsis" xml:space="preserve"><value>Tisk…</value></data>
+  <data name="PrintPreview" xml:space="preserve"><value>Náhled tisku</value></data>
+  <data name="PrintTip" xml:space="preserve"><value>Náhled tisku (Ctrl+P)</value></data>
+  <data name="PrintPageOf" xml:space="preserve"><value>Strana {0:N0} z {1:N0}</value></data>
+  <data name="PrintRendering" xml:space="preserve"><value>Připravuje se náhled stránky…</value></data>
+  <data name="PrintPreparing" xml:space="preserve"><value>Připravuje se tisk…</value></data>
+  <data name="PrintSent" xml:space="preserve"><value>Odesláno do tiskárny</value></data>
+  <data name="PrintRestricted" xml:space="preserve"><value>Tisk tohoto PDF je zakázán.</value></data>
+  <data name="PrintUnavailable" xml:space="preserve"><value>Tisk není v tomto systému k dispozici.</value></data>
+  <data name="PrintPrinterListFailed" xml:space="preserve"><value>Windows nemohl načíst seznam tiskáren. Zkontrolujte nastavení tiskáren v systému.</value></data>
+  <data name="PrintJobFailed" xml:space="preserve"><value>Tiskovou úlohu se nepodařilo odeslat.</value></data>
+  <data name="PrintPrinter" xml:space="preserve"><value>Tiskárna</value></data>
+  <data name="PrintCopies" xml:space="preserve"><value>Počet kopií</value></data>
+  <data name="PrintAllPages" xml:space="preserve"><value>Všechny stránky</value></data>
+  <data name="PrintNoPrinters" xml:space="preserve"><value>Nejsou nastaveny žádné tiskárny. Přidejte tiskárnu v nastavení systému.</value></data>
+  <data name="PrintCupsMissing" xml:space="preserve"><value>K tisku jsou potřeba nástroje CUPS lp a lpstat.</value></data>
+  <data name="PrintTimeout" xml:space="preserve"><value>Tiskový systém neodpověděl včas. Před opakováním zkontrolujte tiskovou frontu.</value></data>
 </root>

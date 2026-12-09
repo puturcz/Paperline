@@ -9,7 +9,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
-    <Version>1.4.1</Version>
+    <Version>1.4.2</Version>
     <Product>Paperline PDF</Product>
     <Authors>puturcz</Authors>
     <PaperlineUpdateRepository Condition="'$(PaperlineUpdateRepository)' == ''">puturcz/Paperline</PaperlineUpdateRepository>
