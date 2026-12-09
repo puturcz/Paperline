@@ -311,7 +311,6 @@
   <data name="UpdateCancelled" xml:space="preserve"><value>Update check cancelled.</value></data>
   <data name="RestartingPaperline" xml:space="preserve"><value>Restarting Paperline…</value></data>
   <data name="Print" xml:space="preserve"><value>Print</value></data>
-  <data name="PrintEllipsis" xml:space="preserve"><value>Print…</value></data>
   <data name="PrintPreview" xml:space="preserve"><value>Print preview</value></data>
   <data name="PrintTip" xml:space="preserve"><value>Print preview (Ctrl+P)</value></data>
   <data name="PrintPageOf" xml:space="preserve"><value>Page {0:N0} of {1:N0}</value></data>
@@ -358,4 +357,8 @@
   <data name="PrintHighQuality" xml:space="preserve"><value>High</value></data>
   <data name="PrintColorMode" xml:space="preserve"><value>Color mode</value></data>
   <data name="PrintPagesPerSheet" xml:space="preserve"><value>Pages per sheet</value></data>
+  <data name="PrintColor" xml:space="preserve"><value>Color</value></data>
+  <data name="PrintMonochrome" xml:space="preserve"><value>Black and white</value></data>
+  <data name="PrintFront" xml:space="preserve"><value>Front side</value></data>
+  <data name="PrintBack" xml:space="preserve"><value>Back side</value></data>
 </root>

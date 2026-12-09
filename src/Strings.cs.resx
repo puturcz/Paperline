@@ -311,7 +311,6 @@
   <data name="UpdateCancelled" xml:space="preserve"><value>Kontrola aktualizací byla zrušena.</value></data>
   <data name="RestartingPaperline" xml:space="preserve"><value>Restartování aplikace Paperline…</value></data>
   <data name="Print" xml:space="preserve"><value>Tisk</value></data>
-  <data name="PrintEllipsis" xml:space="preserve"><value>Tisk…</value></data>
   <data name="PrintPreview" xml:space="preserve"><value>Náhled tisku</value></data>
   <data name="PrintTip" xml:space="preserve"><value>Náhled tisku (Ctrl+P)</value></data>
   <data name="PrintPageOf" xml:space="preserve"><value>Strana {0:N0} z {1:N0}</value></data>
@@ -358,4 +357,8 @@
   <data name="PrintHighQuality" xml:space="preserve"><value>Vysoká</value></data>
   <data name="PrintColorMode" xml:space="preserve"><value>Barevný režim</value></data>
   <data name="PrintPagesPerSheet" xml:space="preserve"><value>Stránek na list</value></data>
+  <data name="PrintColor" xml:space="preserve"><value>Barevně</value></data>
+  <data name="PrintMonochrome" xml:space="preserve"><value>Černobíle</value></data>
+  <data name="PrintFront" xml:space="preserve"><value>Přední strana</value></data>
+  <data name="PrintBack" xml:space="preserve"><value>Zadní strana</value></data>
 </root>

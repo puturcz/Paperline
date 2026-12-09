@@ -41,6 +41,8 @@ internal static partial class CupsPdfPrinter
             if (key == "Orientation" && value is "Portrait" or "Landscape")
                 arguments.AddRange(["-o", value == "Landscape" ? "orientation-requested=4" : "orientation-requested=3"]);
         }
+        if (options.Color != PrintColorMode.PrinterDefault && !options.Overrides.ContainsKey("print-color-mode"))
+            arguments.AddRange(["-o", options.Color == PrintColorMode.Monochrome ? "print-color-mode=monochrome" : "print-color-mode=color"]);
         var scaling = options.Scaling switch
         {
             PrintScaling.Fit => "fit",
@@ -56,28 +58,30 @@ internal static partial class CupsPdfPrinter
         if (options.PageRanges.Length > 0) arguments.AddRange(["-P", options.PageRanges]);
         arguments.Add("-");
 
-        if (!file.Info.Encrypted)
+        var monochrome = options.Color == PrintColorMode.Monochrome;
+        var needsMonochromePages = monochrome && !options.Overrides.Keys.Any(IsColorKey);
+        if (!file.Info.Encrypted && !needsMonochromePages)
         {
             using var input = new MemoryStream(file.Bytes, writable: false);
             CheckCups(await RunAsync("lp", arguments, input));
             return;
         }
 
-        // CUPS cannot ask for a PDF password. Submit just the printable appearance.
+        // Submit rendered pages for encrypted files or if the queue does not advertise monochrome.
         var directory = Directory.CreateTempSubdirectory("Paperline-print-");
         try
         {
             var path = Path.Combine(directory.FullName, "pages.pdf");
             await using var raster = new FileStream(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None,
                 64 * 1024, FileOptions.DeleteOnClose | FileOptions.Asynchronous);
-            await Task.Run(() => WriteRasterPdf(file, raster));
+            await Task.Run(() => WriteRasterPdf(file, raster, monochrome));
             raster.Position = 0;
             CheckCups(await RunAsync("lp", arguments, raster));
         }
         finally { directory.Delete(); }
     }
 
-    private static void WriteRasterPdf(PdfFile file, Stream output)
+    private static void WriteRasterPdf(PdfFile file, Stream output, bool monochrome)
     {
         using var session = new PdfDocument.ReadSession(file);
         using var pdf = SKDocument.CreatePdf(output);
@@ -87,7 +91,7 @@ internal static partial class CupsPdfPrinter
         for (var page = 0; page < file.Info.PageCount; page++)
         {
             var size = file.PageSizes[page];
-            var image = session.Read(document => document.Render(page, scale, 0, 0, 1, printing: true));
+            var image = session.Read(document => document.Render(page, scale, 0, 0, 1, printing: true, monochrome: monochrome));
             using var bitmap = new SKBitmap(image.PixelWidth, image.PixelHeight, SKColorType.Bgra8888, SKAlphaType.Opaque);
             Marshal.Copy(image.Pixels, 0, bitmap.GetPixels(), image.Pixels.Length);
             var canvas = pdf.BeginPage((float)size.Width, (float)size.Height);

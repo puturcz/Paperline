@@ -10,6 +10,7 @@ internal static partial class WindowsPdfPrinter
     private const uint LocalAndConnectedPrinters = 0x00000006;
     private const uint CachedPrinterLevel = 4;
     private const int HorizontalPixels = 8, VerticalPixels = 10, HorizontalDpi = 88, VerticalDpi = 90;
+    private const int PhysicalWidth = 110, PhysicalHeight = 111, PhysicalLeft = 112, PhysicalTop = 113;
 
     internal static (string[] Printers, string? Default) GetPrinters()
     {
@@ -45,24 +46,22 @@ internal static partial class WindowsPdfPrinter
 
     internal static bool Print(PdfFile file, string name, PdfPrintOptions options)
     {
-        var (device, duplex) = OpenPrintDevice(options);
+        var (device, duplex, monochrome) = OpenPrintDevice(options);
         CheckPrint(device != 0);
         try
         {
             var pages = options.Pages?.Order().ToArray() ?? Enumerable.Range(0, file.Info.PageCount).ToArray();
-            return PrintPages(device, file, name, pages, options.Copies, options.Scaling, duplex);
+            return PrintPages(device, file, name, pages, options.Copies, options.Scaling, duplex, monochrome);
         }
         finally { DeleteDC(device); }
     }
 
     private static bool PrintPages(nint device, PdfFile file, string name, int[] pages, int copies,
-        PrintScaling scaling, bool duplex)
+        PrintScaling scaling, bool duplex, bool monochrome)
     {
-        var width = GetDeviceCaps(device, HorizontalPixels);
-        var height = GetDeviceCaps(device, VerticalPixels);
         var dpiX = GetDeviceCaps(device, HorizontalDpi);
         var dpiY = GetDeviceCaps(device, VerticalDpi);
-        CheckPrint(width > 0 && height > 0 && dpiX > 0 && dpiY > 0);
+        var sheet = GetPrintSheet(device, dpiX, dpiY);
 
         using var session = new PdfDocument.ReadSession(file);
         var job = new DocumentInfo { Size = Marshal.SizeOf<DocumentInfo>(), Name = name };
@@ -77,23 +76,19 @@ internal static partial class WindowsPdfPrinter
                 {
                     CheckPrint(StartPage(device) > 0);
                     var size = file.PageSizes[page];
-                    var fit = Math.Min(width * 72d / (size.Width * dpiX), height * 72d / (size.Height * dpiY));
-                    var scale = scaling switch
-                    {
-                        PrintScaling.Fit => fit,
-                        PrintScaling.ActualSize => 1,
-                        _ => Math.Min(1, fit)
-                    };
-                    var pageWidth = PrintPixels(size.Width * scale * dpiX / 72);
-                    var pageHeight = PrintPixels(size.Height * scale * dpiY / 72);
-                    var region = new PixelRect((width - pageWidth) / 2, (height - pageHeight) / 2, pageWidth, pageHeight);
+                    var placement = sheet.Place(size, scaling);
+                    var region = new PixelRect(ToPrintPixels((placement.X - sheet.Margins.Left) * dpiX / 72),
+                        ToPrintPixels((placement.Y - sheet.Margins.Top) * dpiY / 72),
+                        Math.Max(1, ToPrintPixels(placement.Width * dpiX / 72)),
+                        Math.Max(1, ToPrintPixels(placement.Height * dpiY / 72)));
                     session.Read(document =>
                     {
                         var vector = file.Info.CanPrintHighQuality && (!file.HasForms || !document.NeedsFormRendering(page));
-                        if (!vector || !document.RenderToPrinter(page, device, region))
+                        if (!vector || !document.RenderToPrinter(page, device, region, monochrome))
                         {
                             var dpi = Math.Min(file.Info.CanPrintHighQuality ? 300 : 150, Math.Min(dpiX, dpiY));
-                            var bitmap = document.Render(page, scale * dpi / 72, 0, 0, 1, printing: true);
+                            var bitmap = document.Render(page, placement.Width / size.Width * dpi / 72, 0, 0, 1,
+                                printing: true, monochrome: monochrome);
                             DrawBitmap(device, region, bitmap);
                         }
                         return true;
@@ -117,7 +112,22 @@ internal static partial class WindowsPdfPrinter
         }
     }
 
-    private static int PrintPixels(double pixels) => (int)Math.Clamp(Math.Round(pixels), 1, int.MaxValue / 2);
+    private static PrintSheet GetPrintSheet(nint device, int dpiX, int dpiY)
+    {
+        var width = GetDeviceCaps(device, HorizontalPixels);
+        var height = GetDeviceCaps(device, VerticalPixels);
+        CheckPrint(width > 0 && height > 0 && dpiX > 0 && dpiY > 0);
+        var left = Math.Max(0, GetDeviceCaps(device, PhysicalLeft));
+        var top = Math.Max(0, GetDeviceCaps(device, PhysicalTop));
+        var paperWidth = Math.Max(width + left, GetDeviceCaps(device, PhysicalWidth));
+        var paperHeight = Math.Max(height + top, GetDeviceCaps(device, PhysicalHeight));
+        return new PrintSheet(new PageSize(paperWidth * 72d / dpiX, paperHeight * 72d / dpiY),
+            new Thickness(left * 72d / dpiX, top * 72d / dpiY,
+                (paperWidth - width - left) * 72d / dpiX, (paperHeight - height - top) * 72d / dpiY));
+    }
+
+    private static int ToPrintPixels(double pixels) =>
+        (int)Math.Clamp(Math.Round(pixels), -int.MaxValue / 2, int.MaxValue / 2);
 
     private static unsafe void DrawBitmap(nint device, PixelRect region, PageImage image)
     {

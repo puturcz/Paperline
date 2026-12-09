@@ -8,21 +8,62 @@ internal static partial class CupsPdfPrinter
 {
     internal static async Task<PrinterSettings> GetSettingsAsync(string printer, CancellationToken cancellation)
     {
-        PrinterOption[] ppd;
+        var ppdTask = ReadPpdOptionsAsync(printer, cancellation);
+        var ippTask = Task.Run(() => ReadIppOptions(printer), cancellation).WaitAsync(cancellation);
+        await Task.WhenAll(ppdTask, ippTask);
+        var ipp = await ippTask;
+        var ppd = await ppdTask;
+        var options = ppd.Length > 0 ? CombinePrinterOptions(ppd, ipp) : ipp.ToList();
+        var color = GetColorSettings(options);
+        options.RemoveAll(option => IsColorKey(option.Key));
+        if (!options.Any(option => option.Key is "Orientation" or "orientation-requested"))
+            options.Add(new("orientation-requested", Translate("PrintOrientation"),
+                new[] { "3", "4", "5", "6" }.Select(value => DescribeChoice("orientation-requested", value)).ToArray(), null));
+        var media = ipp.FirstOrDefault(option => option.Key == "media");
+        var defaultPaper = media?.Choices.FirstOrDefault(choice => choice.Value == media.Default)?.Paper;
+        return new PrinterSettings(options.ToArray(), Color: color, DefaultPaper: defaultPaper);
+    }
+
+    private static async Task<PrinterOption[]> ReadPpdOptionsAsync(string printer, CancellationToken cancellation)
+    {
         try
         {
             var result = await RunAsync("lpoptions", ["-p", printer, "-l"], cancellation: cancellation);
-            ppd = result.ExitCode == 0 ? ParseOptions(result.Output) : [];
+            return result.ExitCode == 0 ? ParseOptions(result.Output) : [];
         }
-        catch (PdfException) { ppd = []; }
+        catch (PdfException) { return []; }
+    }
 
-        var options = ppd.Length > 0
-            ? ppd.ToList()
-            : (await Task.Run(() => ReadIppOptions(printer), cancellation).WaitAsync(cancellation)).ToList();
-        if (!options.Any(option => option.Key is "Orientation" or "orientation-requested"))
-            options.Add(new("orientation-requested", Translate("PrintOrientation"),
-                new[] { "3", "4", "5", "6" }.Select(value => new PrinterChoice(value, ChoiceLabel("orientation-requested", value))).ToArray(), null));
-        return new PrinterSettings(options.ToArray());
+    private static List<PrinterOption> CombinePrinterOptions(PrinterOption[] ppd, PrinterOption[] ipp)
+    {
+        var options = ppd.ToList();
+        var paperIndex = options.FindIndex(option => option.Key == "PageSize");
+        var printerPaper = ipp.FirstOrDefault(option => option.Key == "media");
+        if (paperIndex >= 0 && printerPaper is not null)
+        {
+            var sizes = options[paperIndex];
+            options[paperIndex] = sizes with
+            {
+                Choices = sizes.Choices.Select(choice => choice with { Paper = MatchPrinterPaper(choice, printerPaper.Choices) }).ToArray()
+            };
+        }
+        foreach (var option in ipp)
+        {
+            var label = MainLabel(option.Key);
+            if (label is not null && options.All(item => MainLabel(item.Key) != label) ||
+                IsColorKey(option.Key) && options.All(item => !IsColorKey(item.Key)))
+                options.Add(option);
+        }
+        return options;
+    }
+
+    private static PrintSheet? MatchPrinterPaper(PrinterChoice choice, PrinterChoice[] available)
+    {
+        if (choice.Paper is not { } paper || choice.Value.Contains("Borderless", StringComparison.OrdinalIgnoreCase))
+            return choice.Paper;
+        return available.Select(item => item.Paper).OfType<PrintSheet>()
+            .FirstOrDefault(candidate => Math.Abs(candidate.Size.Width - paper.Size.Width) < 0.6 &&
+                Math.Abs(candidate.Size.Height - paper.Size.Height) < 0.6, paper);
     }
 
     internal static PrinterOption[] ParseOptions(string listing)
@@ -46,7 +87,7 @@ internal static partial class CupsPdfPrinter
                 if (value.Length == 0 || value.Equals("Custom", StringComparison.OrdinalIgnoreCase) ||
                     value.StartsWith("Custom.", StringComparison.OrdinalIgnoreCase) ||
                     value.Any(character => character is '=' or '{' or '}')) continue;
-                choices.Add(new(value, ChoiceLabel(key, value)));
+                choices.Add(DescribeChoice(key, value));
                 if (marked[0] == '*') selected = value;
             }
             if (choices.Count == 0) continue;
@@ -64,6 +105,44 @@ internal static partial class CupsPdfPrinter
         "Duplex" or "JCLDuplex" or "sides" => Translate("PrintSides"),
         _ => null
     };
+
+    private static PrinterChoice DescribeChoice(string key, string value, PrintSheet? paper = null)
+    {
+        bool? landscape = key switch
+        {
+            "orientation-requested" when value is "4" or "5" => true,
+            "orientation-requested" when value is "3" or "6" => false,
+            "Orientation" when value.Equals("Landscape", StringComparison.OrdinalIgnoreCase) => true,
+            "Orientation" when value.Equals("Portrait", StringComparison.OrdinalIgnoreCase) => false,
+            _ => null
+        };
+        var duplex = (key is "Duplex" or "JCLDuplex" or "sides") &&
+            StandardSides(value) is "two-sided-long-edge" or "two-sided-short-edge";
+        if (key is "PageSize" or "media") paper ??= PaperByName(value);
+        return new PrinterChoice(value, ChoiceLabel(key, value), paper, landscape, duplex,
+            Reverse: key == "orientation-requested" && value is "5" or "6");
+    }
+
+    private static bool IsColorKey(string key) =>
+        key is "print-color-mode" or "ColorModel" or "ColorMode" or "SelectColor" or "BRMonoColor";
+
+    private static PrinterColorSettings? GetColorSettings(List<PrinterOption> options)
+    {
+        var option = options.FirstOrDefault(item => IsColorKey(item.Key));
+        if (option is null) return null;
+        var mono = option.Choices.FirstOrDefault(choice => IsMonochrome(choice.Value))?.Value;
+        var color = option.Choices.FirstOrDefault(choice =>
+            !IsMonochrome(choice.Value) && !choice.Value.StartsWith("auto", StringComparison.OrdinalIgnoreCase))?.Value;
+        var supportsColor = option.Choices.Any(choice => !IsMonochrome(choice.Value));
+        return new PrinterColorSettings(supportsColor,
+            !supportsColor || (option.Default is { } preferred && IsMonochrome(preferred)), option.Key, color, mono);
+    }
+
+    private static bool IsMonochrome(string value) =>
+        value.ToLowerInvariant() is "gray" or "grey" or "mono" or "monochrome" or "k" or "black" or "bi-level" or "blackwhite" or "blackonly"
+        || value.Contains("grayscale", StringComparison.OrdinalIgnoreCase)
+        || value.EndsWith("gray", StringComparison.OrdinalIgnoreCase)
+        || value.EndsWith("-monochrome", StringComparison.OrdinalIgnoreCase);
 
     private static string ChoiceLabel(string key, string value)
     {
@@ -151,7 +230,8 @@ internal static partial class CupsPdfPrinter
             if (supported == 0) continue;
             var choices = Enumerable.Range(0, Math.Clamp(ippGetCount(supported), 0, 2048))
                 .Select(index => ReadIppValue(supported, index)).OfType<string>()
-                .Distinct().Select(value => new PrinterChoice(value, ChoiceLabel(key, value))).ToArray();
+                .Distinct().Select(value => DescribeChoice(key, value,
+                    key == "media" ? ReadIppPaper(http, destination, info, value) : null)).ToArray();
             if (choices.Length == 0) continue;
             var selected = Marshal.PtrToStringUTF8(cupsGetOption(key, defaults.OptionCount, defaults.Options)) ??
                 ReadIppValue(cupsFindDestDefault(http, destination, info, key), 0);

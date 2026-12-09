@@ -28,7 +28,20 @@ internal record struct PageBox(double Left, double Top, double Right, double Bot
         new(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Max(a.X, b.X), Math.Max(a.Y, b.Y));
 }
 
-internal sealed record PageImage(byte[] Pixels, int PixelWidth, int PixelHeight);
+internal sealed record PageImage(byte[] Pixels, int PixelWidth, int PixelHeight)
+{
+    internal PageImage InGrayscale()
+    {
+        var pixels = new byte[Pixels.Length];
+        for (var index = 0; index < pixels.Length; index += 4)
+        {
+            var gray = (byte)((29 * Pixels[index] + 150 * Pixels[index + 1] + 77 * Pixels[index + 2] + 128) >> 8);
+            pixels[index] = pixels[index + 1] = pixels[index + 2] = gray;
+            pixels[index + 3] = Pixels[index + 3];
+        }
+        return new PageImage(pixels, PixelWidth, PixelHeight);
+    }
+}
 internal sealed record TextSelection(string Text, PageBox[] Boxes);
 internal sealed record TextTarget(int ObjectIndex, string Text, PdfTextFormat Format);
 internal sealed record SearchHit(int Page, PageBox[] Boxes);
@@ -41,6 +54,7 @@ internal sealed unsafe partial class PdfDocument : IDisposable
     private const int Bgra = 4;
     private const int RenderAnnotations = 1;
     private const int RenderLcdText = 2;
+    private const int RenderGrayscale = 8;
     private const int RenderPrinting = 0x800;
     private const int TextObject = 1;
     private const int NoteAnnotation = 1;
@@ -189,10 +203,12 @@ internal sealed unsafe partial class PdfDocument : IDisposable
         });
     }
 
-    internal PageImage Render(int index, double scale, double maxWidth, double maxHeight, double density, bool printing = false) =>
-        WithPage(index, page => RenderPageImage(page, scale, maxWidth, maxHeight, density, printing));
+    internal PageImage Render(int index, double scale, double maxWidth, double maxHeight, double density,
+        bool printing = false, bool monochrome = false) =>
+        WithPage(index, page => RenderPageImage(page, scale, maxWidth, maxHeight, density, printing, monochrome));
 
-    private PageImage RenderPageImage(nint page, double scale, double maxWidth, double maxHeight, double density, bool printing = false)
+    private PageImage RenderPageImage(nint page, double scale, double maxWidth, double maxHeight, double density,
+        bool printing = false, bool monochrome = false)
     {
         double width = FPDF_GetPageWidthF(page);
         double height = FPDF_GetPageHeightF(page);
@@ -206,12 +222,12 @@ internal sealed unsafe partial class PdfDocument : IDisposable
         var pixelWidth = Math.Max(1, (int)Math.Round(width * raster));
         var pixelHeight = Math.Max(1, (int)Math.Round(height * raster));
         return RenderBitmap(page, new Avalonia.PixelSize(pixelWidth, pixelHeight),
-            new Avalonia.PixelRect(0, 0, pixelWidth, pixelHeight), printing);
+            new Avalonia.PixelRect(0, 0, pixelWidth, pixelHeight), printing, monochrome);
     }
 
-    internal bool RenderToPrinter(int index, nint printer, Avalonia.PixelRect region) =>
+    internal bool RenderToPrinter(int index, nint printer, Avalonia.PixelRect region, bool monochrome) =>
         WithPage(index, page => FPDF_RenderPage(printer, page, region.X, region.Y, region.Width, region.Height, 0,
-            RenderAnnotations | RenderPrinting) != 0);
+            RenderAnnotations | RenderPrinting | (monochrome ? RenderGrayscale : 0)) != 0);
 
     internal PageImage RenderRegion(int index, Avalonia.PixelSize pageSize, Avalonia.PixelRect area) =>
         WithPage(index, page => RenderBitmap(page, pageSize, area));
@@ -230,7 +246,8 @@ internal sealed unsafe partial class PdfDocument : IDisposable
         return false;
     });
 
-    private PageImage RenderBitmap(nint page, Avalonia.PixelSize pageSize, Avalonia.PixelRect area, bool printing = false)
+    private PageImage RenderBitmap(nint page, Avalonia.PixelSize pageSize, Avalonia.PixelRect area,
+        bool printing = false, bool monochrome = false)
     {
         var stride = checked(area.Width * 4);
         var pixels = new byte[checked(stride * area.Height)];
@@ -241,7 +258,7 @@ internal sealed unsafe partial class PdfDocument : IDisposable
             try
             {
                 FPDFBitmap_FillRect(bitmap, 0, 0, area.Width, area.Height, 0xFFFFFFFF);
-                var flags = RenderAnnotations | (printing ? RenderPrinting : RenderLcdText);
+                var flags = RenderAnnotations | (printing ? RenderPrinting : RenderLcdText) | (monochrome ? RenderGrayscale : 0);
                 FPDF_RenderPageBitmap(bitmap, page, -area.X, -area.Y, pageSize.Width, pageSize.Height, 0, flags);
                 DrawWidgets(bitmap, page, pageSize, area, flags);
             }
