@@ -5,11 +5,10 @@ using static Paperline.Localization;
 
 namespace Paperline;
 
-internal static class WindowsPdfPrinter
+internal static partial class WindowsPdfPrinter
 {
     private const uint LocalAndConnectedPrinters = 0x00000006;
     private const uint CachedPrinterLevel = 4;
-    private const uint CopyDeviceMode = 2, MergeDeviceMode = 8, DeviceModeCopies = 0x100;
     private const int HorizontalPixels = 8, VerticalPixels = 10, HorizontalDpi = 88, VerticalDpi = 90;
 
     internal static (string[] Printers, string? Default) GetPrinters()
@@ -46,43 +45,18 @@ internal static class WindowsPdfPrinter
 
     internal static bool Print(PdfFile file, string name, PdfPrintOptions options)
     {
-        var device = OpenPrintDevice(options.Printer);
+        var (device, duplex) = OpenPrintDevice(options);
         CheckPrint(device != 0);
         try
         {
             var pages = options.Pages?.Order().ToArray() ?? Enumerable.Range(0, file.Info.PageCount).ToArray();
-            return PrintPages(device, file, name, pages, options.Copies);
+            return PrintPages(device, file, name, pages, options.Copies, options.Scaling, duplex);
         }
         finally { DeleteDC(device); }
     }
 
-    private static unsafe nint OpenPrintDevice(string name)
-    {
-        CheckPrint(OpenPrinter(name, out var printer, 0));
-        try
-        {
-            var bytes = DocumentProperties(0, printer, name, 0, 0, 0);
-            if (bytes < sizeof(PrinterMode)) return CreateDC(null, name, 0, 0);
-
-            var buffer = Marshal.AllocHGlobal(bytes);
-            try
-            {
-                CheckPrint(DocumentProperties(0, printer, name, buffer, 0, CopyDeviceMode) == 1);
-                var mode = (PrinterMode*)buffer;
-                if (mode->Size >= sizeof(PrinterMode) && (mode->Fields & DeviceModeCopies) != 0)
-                {
-                    // Paperline collates the selected pages itself.
-                    mode->Copies = 1;
-                    CheckPrint(DocumentProperties(0, printer, name, buffer, buffer, MergeDeviceMode | CopyDeviceMode) == 1);
-                }
-                return CreateDC(null, name, 0, buffer);
-            }
-            finally { Marshal.FreeHGlobal(buffer); }
-        }
-        finally { ClosePrinter(printer); }
-    }
-
-    private static bool PrintPages(nint device, PdfFile file, string name, int[] pages, int copies)
+    private static bool PrintPages(nint device, PdfFile file, string name, int[] pages, int copies,
+        PrintScaling scaling, bool duplex)
     {
         var width = GetDeviceCaps(device, HorizontalPixels);
         var height = GetDeviceCaps(device, VerticalPixels);
@@ -103,9 +77,15 @@ internal static class WindowsPdfPrinter
                 {
                     CheckPrint(StartPage(device) > 0);
                     var size = file.PageSizes[page];
-                    var scale = Math.Min(1, Math.Min(width * 72d / (size.Width * dpiX), height * 72d / (size.Height * dpiY)));
-                    var pageWidth = Math.Clamp((int)Math.Round(size.Width * scale * dpiX / 72), 1, width);
-                    var pageHeight = Math.Clamp((int)Math.Round(size.Height * scale * dpiY / 72), 1, height);
+                    var fit = Math.Min(width * 72d / (size.Width * dpiX), height * 72d / (size.Height * dpiY));
+                    var scale = scaling switch
+                    {
+                        PrintScaling.Fit => fit,
+                        PrintScaling.ActualSize => 1,
+                        _ => Math.Min(1, fit)
+                    };
+                    var pageWidth = PrintPixels(size.Width * scale * dpiX / 72);
+                    var pageHeight = PrintPixels(size.Height * scale * dpiY / 72);
                     var region = new PixelRect((width - pageWidth) / 2, (height - pageHeight) / 2, pageWidth, pageHeight);
                     session.Read(document =>
                     {
@@ -120,6 +100,12 @@ internal static class WindowsPdfPrinter
                     });
                     CheckPrint(EndPage(device) > 0);
                 }
+                // Begin each collated copy on a new sheet.
+                if (duplex && pages.Length % 2 != 0 && copy + 1 < copies)
+                {
+                    CheckPrint(StartPage(device) > 0);
+                    CheckPrint(EndPage(device) > 0);
+                }
             }
             CheckPrint(EndDoc(device) > 0);
             return true;
@@ -130,6 +116,8 @@ internal static class WindowsPdfPrinter
             throw;
         }
     }
+
+    private static int PrintPixels(double pixels) => (int)Math.Clamp(Math.Round(pixels), 1, int.MaxValue / 2);
 
     private static unsafe void DrawBitmap(nint device, PixelRect region, PageImage image)
     {
@@ -160,15 +148,6 @@ internal static class WindowsPdfPrinter
         public uint Attributes;
     }
 
-    [StructLayout(LayoutKind.Sequential)]
-    private unsafe struct PrinterMode
-    {
-        public fixed char DeviceName[32];
-        public ushort SpecVersion, DriverVersion, Size, DriverExtra;
-        public uint Fields;
-        public short Orientation, PaperSize, PaperLength, PaperWidth, Scale, Copies;
-    }
-
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     private struct DocumentInfo
     {
@@ -194,17 +173,6 @@ internal static class WindowsPdfPrinter
 
     [DllImport("winspool.drv", EntryPoint = "GetDefaultPrinterW", ExactSpelling = true, CharSet = CharSet.Unicode)]
     private static extern bool GetDefaultPrinter(StringBuilder? name, ref int length);
-
-    [DllImport("winspool.drv", EntryPoint = "OpenPrinterW", ExactSpelling = true, CharSet = CharSet.Unicode)]
-    private static extern bool OpenPrinter(string name, out nint printer, nint defaults);
-
-    [DllImport("winspool.drv")] private static extern bool ClosePrinter(nint printer);
-
-    [DllImport("winspool.drv", EntryPoint = "DocumentPropertiesW", ExactSpelling = true, CharSet = CharSet.Unicode)]
-    private static extern int DocumentProperties(nint owner, nint printer, string name, nint output, nint input, uint mode);
-
-    [DllImport("gdi32.dll", EntryPoint = "CreateDCW", ExactSpelling = true, CharSet = CharSet.Unicode)]
-    private static extern nint CreateDC(string? driver, string printer, nint output, nint mode);
 
     [DllImport("gdi32.dll")]
     private static extern int GetDeviceCaps(nint device, int index);

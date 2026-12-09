@@ -7,7 +7,7 @@ using static Paperline.Localization;
 
 namespace Paperline;
 
-internal static class CupsPdfPrinter
+internal static partial class CupsPdfPrinter
 {
     internal static async Task<(string[] Printers, string? Default)> GetPrintersAsync()
     {
@@ -29,9 +29,30 @@ internal static class CupsPdfPrinter
     {
         var arguments = new List<string>
         {
-            "-d", options.Printer, "-t", name, "-n", options.Copies.ToString(CultureInfo.InvariantCulture),
-            "-o", "fit-to-page"
+            "-d", options.Printer, "-t", name, "-n", options.Copies.ToString(CultureInfo.InvariantCulture)
         };
+        foreach (var (key, value) in options.Overrides)
+        {
+            arguments.AddRange(["-o", $"{key}={value}"]);
+            if (key is "Duplex" or "JCLDuplex" && StandardSides(value) is { } sides)
+                arguments.AddRange(["-o", $"sides={sides}"]);
+            if (key == "PageSize")
+                arguments.AddRange(["-o", $"media={value}"]);
+            if (key == "Orientation" && value is "Portrait" or "Landscape")
+                arguments.AddRange(["-o", value == "Landscape" ? "orientation-requested=4" : "orientation-requested=3"]);
+        }
+        var scaling = options.Scaling switch
+        {
+            PrintScaling.Fit => "fit",
+            PrintScaling.Shrink => "auto-fit",
+            PrintScaling.ActualSize => "none",
+            _ => null
+        };
+        if (scaling is not null)
+        {
+            arguments.AddRange(["-o", $"print-scaling={scaling}", "-o",
+                scaling == "fit" ? "fit-to-page=true" : "fit-to-page=false"]);
+        }
         if (options.PageRanges.Length > 0) arguments.AddRange(["-P", options.PageRanges]);
         arguments.Add("-");
 
@@ -78,7 +99,8 @@ internal static class CupsPdfPrinter
 
     private sealed record CupsResult(int ExitCode, string Output, string Error);
 
-    private static async Task<CupsResult> RunAsync(string command, IEnumerable<string> arguments, Stream? input = null)
+    private static async Task<CupsResult> RunAsync(string command, IEnumerable<string> arguments, Stream? input = null,
+        CancellationToken cancellation = default)
     {
         var start = new ProcessStartInfo(command)
         {
@@ -98,7 +120,8 @@ internal static class CupsPdfPrinter
             throw new PdfException(Translate("PrintCupsMissing"));
         }
 
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(input is null ? 25 : 120));
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+        deadline.CancelAfter(TimeSpan.FromSeconds(input is null ? 25 : 120));
         var token = deadline.Token;
         var output = process.StandardOutput.ReadToEndAsync(token);
         var error = process.StandardError.ReadToEndAsync(token);
@@ -112,7 +135,7 @@ internal static class CupsPdfPrinter
             await process.WaitForExitAsync(token);
             return new CupsResult(process.ExitCode, await output, await error);
         }
-        catch (OperationCanceledException) when (deadline.IsCancellationRequested)
+        catch (OperationCanceledException) when (!cancellation.IsCancellationRequested && deadline.IsCancellationRequested)
         {
             throw new PdfException(Translate("PrintTimeout"));
         }

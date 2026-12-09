@@ -328,4 +328,34 @@
   <data name="PrintNoPrinters" xml:space="preserve"><value>Nejsou nastaveny žádné tiskárny. Přidejte tiskárnu v nastavení systému.</value></data>
   <data name="PrintCupsMissing" xml:space="preserve"><value>K tisku jsou potřeba nástroje CUPS lp a lpstat.</value></data>
   <data name="PrintTimeout" xml:space="preserve"><value>Tiskový systém neodpověděl včas. Před opakováním zkontrolujte tiskovou frontu.</value></data>
+  <data name="PrintReadingSettings" xml:space="preserve"><value>Načítají se nastavení tiskárny…</value></data>
+  <data name="PrintSettingsUnavailable" xml:space="preserve"><value>Nastavení tiskárny se nepodařilo načíst. Můžete tisknout s výchozím nastavením systému.</value></data>
+  <data name="PrintProperties" xml:space="preserve"><value>Vlastnosti tiskárny…</value></data>
+  <data name="PrintPropertiesFailed" xml:space="preserve"><value>Nepodařilo se otevřít vlastnosti ovladače tiskárny.</value></data>
+  <data name="PrintMoreSettings" xml:space="preserve"><value>Další nastavení tiskárny</value></data>
+  <data name="PrintPrinterDefault" xml:space="preserve"><value>Výchozí nastavení tiskárny</value></data>
+  <data name="PrintPaperSize" xml:space="preserve"><value>Formát papíru</value></data>
+  <data name="PrintPaperSource" xml:space="preserve"><value>Zdroj papíru</value></data>
+  <data name="PrintPaperType" xml:space="preserve"><value>Typ papíru</value></data>
+  <data name="PrintOrientation" xml:space="preserve"><value>Orientace</value></data>
+  <data name="PrintPortrait" xml:space="preserve"><value>Na výšku</value></data>
+  <data name="PrintLandscape" xml:space="preserve"><value>Na šířku</value></data>
+  <data name="PrintReversePortrait" xml:space="preserve"><value>Na výšku obráceně</value></data>
+  <data name="PrintReverseLandscape" xml:space="preserve"><value>Na šířku obráceně</value></data>
+  <data name="PrintSides" xml:space="preserve"><value>Tisk po stranách</value></data>
+  <data name="PrintOneSided" xml:space="preserve"><value>Jednostranně</value></data>
+  <data name="PrintLongEdge" xml:space="preserve"><value>Oboustranně (dlouhý okraj)</value></data>
+  <data name="PrintShortEdge" xml:space="preserve"><value>Oboustranně (krátký okraj)</value></data>
+  <data name="PrintScaling" xml:space="preserve"><value>Měřítko</value></data>
+  <data name="PrintFit" xml:space="preserve"><value>Přizpůsobit tisknutelné oblasti</value></data>
+  <data name="PrintShrink" xml:space="preserve"><value>Zmenšit velké stránky</value></data>
+  <data name="PrintActualSize" xml:space="preserve"><value>Skutečná velikost (100 %)</value></data>
+  <data name="PrintOutputBin" xml:space="preserve"><value>Výstupní zásobník</value></data>
+  <data name="PrintResolution" xml:space="preserve"><value>Rozlišení</value></data>
+  <data name="PrintQuality" xml:space="preserve"><value>Kvalita tisku</value></data>
+  <data name="PrintDraft" xml:space="preserve"><value>Koncept</value></data>
+  <data name="PrintNormal" xml:space="preserve"><value>Normální</value></data>
+  <data name="PrintHighQuality" xml:space="preserve"><value>Vysoká</value></data>
+  <data name="PrintColorMode" xml:space="preserve"><value>Barevný režim</value></data>
+  <data name="PrintPagesPerSheet" xml:space="preserve"><value>Stránek na list</value></data>
 </root>
